@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <title>عالم الهواتف | Phone World — الدفعة 1</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles/themes.css">
+  <link rel="stylesheet" href="./styles/base.css">
+</head>
+<body>
+
+  <!-- الإشعارات العائمة -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       الشاشة 1: معالج تأسيس الشركة (Founding Wizard)
+       ========================================================= -->
+  <main id="wizard-screen" class="wizard-screen">
+    <header class="hero-header">
+      <span class="badge badge-accent">الدفعة 1 • النواة التأسيسية</span>
+      <h1 class="hero-title">عالم الهواتف</h1>
+      <p class="hero-desc">أسّس شركتك التقنية، هندس هواتفك بفيزياء حقيقية، ونافس عمالقة السوق.</p>
+    </header>
+
+    <!-- بطاقة استكمال آخر حفظ -->
+    <section id="wizard-resume-card" class="card hidden">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">استكمال شركتك السابقة</h2>
+          <p id="wizard-resume-meta" class="card-subtitle">—</p>
+        </div>
+        <button type="button" id="btn-wizard-resume" class="btn btn-primary btn-sm" data-action="resume-recent">متابعة اللعب</button>
+      </div>
+    </section>
+
+    <!-- نموذج تأسيس شركة جديدة -->
+    <form id="form-found-company" class="card" novalidate>
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">تأسيس شركة هواتف جديدة</h2>
+          <p class="card-subtitle">اختر الهوية ورأس المال الأولي للانطلاق</p>
+        </div>
+      </div>
+
+      <div class="preview-banner" style="margin-bottom:14px;">
+        <div id="wizard-preview-logo" class="preview-logo-lg"></div>
+        <div>
+          <div id="wizard-preview-name" style="font-weight:800;font-size:1.08rem;">اسم شركتك الجديدة</div>
+          <div id="wizard-preview-meta" class="card-subtitle">—</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="input-company-name">اسم الشركة (العلامة التجارية)</label>
+        <input type="text" id="input-company-name" class="input-field" placeholder="مثال: نوفا تك، أفق، فولت..." maxlength="28" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="input-founder-name">اسم المدير التنفيذي (المؤسس)</label>
+        <input type="text" id="input-founder-name" class="input-field" placeholder="اسمك داخل اللعبة" maxlength="28">
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">شعار الشركة</span>
+        <div id="wizard-logo-grid" class="picker-grid"></div>
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">اللون الرسمي للعلامة</span>
+        <div id="wizard-color-grid" class="picker-grid"></div>
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">نقطة البداية ورأس المال</span>
+        <div id="wizard-origin-grid" class="option-cards"></div>
+      </div>
+
+      <div class="form-group">
+        <span class="form-label">التوجه الهندسي الأولي</span>
+        <div id="wizard-specialty-grid" class="option-cards"></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:6px;">
+        إطلاق الشركة وفتح المقر
+      </button>
+    </form>
+  </main>
+
+  <!-- =========================================================
+       الشاشة 2: واجهة اللعبة الرئيسية
+       ========================================================= -->
+  <div id="app-shell" class="app-shell hidden">
+
+    <!-- الشريط العلوي HUD + المحرك الزمني -->
+    <header class="top-hud">
+      <div class="hud-row">
+        <div class="brand-pill">
+          <div id="hud-logo" class="brand-logo-box"></div>
+          <div class="brand-meta">
+            <span id="hud-company-name" class="brand-name">—</span>
+            <span id="hud-company-sub" class="brand-sub">—</span>
+          </div>
+        </div>
+        <div id="hud-cash" class="cash-badge">$0</div>
+      </div>
+
+      <div class="time-bar">
+        <div class="date-display">
+          <span id="hud-quarter-tag" class="quarter-tag">Q1</span>
+          <span id="hud-date-text">السنة 2026 • الأسبوع 1 • اليوم 1</span>
+        </div>
+        <div class="speed-controls" aria-label="التحكم بسرعة الزمن">
+          <button type="button" class="speed-btn paused-active" data-speed="0" title="إيقاف مؤقت">||</button>
+          <button type="button" class="speed-btn" data-speed="1" title="سرعة عادية">1x</button>
+          <button type="button" class="speed-btn" data-speed="2" title="سرعة مضاعفة">2x</button>
+          <button type="button" class="speed-btn" data-speed="4" title="سرعة فائقة">4x</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- المحتوى الرئيسي المتبدل -->
+    <main class="main-content">
+
+      <!-- 1. لوحة التحكم / المقر -->
+      <section class="view-section active" data-view="dashboard">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">السيولة النقدية</span>
+            <span id="stat-cash" class="stat-value ltr">$0</span>
+            <span id="stat-overhead" class="stat-hint">—</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">ثقة الجمهور</span>
+            <span id="stat-trust" class="stat-value">0%</span>
+            <span class="stat-hint">سمعة العلامة التجارية</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">معيار السوق</span>
+            <span id="stat-era" class="stat-value">جيل 1.00</span>
+            <span id="stat-days" class="stat-hint">0 يوم تشغيلي</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">البنية التقنية</span>
+            <span class="stat-value">الدفعة 1</span>
+            <span class="stat-hint">Schema v1 جاهز للترقية</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">سجل أحداث الشركة</h2>
+              <p class="card-subtitle">شغّل الزمن من الأعلى لمتابعة التقارير الأسبوعية والربع سنوية</p>
+            </div>
+          </div>
+          <div id="dashboard-feed" class="feed-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">تقدّم البناء (المرحلة الأولى)</h2>
+              <p class="card-subtitle">ملفات المشروع مقسّمة لاستقبال الدفعات القادمة دون تعديل النواة</p>
+            </div>
+          </div>
+          <div id="dashboard-roadmap" class="roadmap-list"></div>
+        </div>
+      </section>
+
+      <!-- 2. المشاريع والتصميم (جاهز للدفعة 2 و3 و4) -->
+      <section class="view-section" data-view="projects">
+        <div class="card placeholder-box">
+          <div class="placeholder-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+          </div>
+          <h2 class="card-title">استوديو التصميم والعتاد</h2>
+          <p class="card-subtitle" style="max-width:420px;">
+            شريحة المشاريع (<code>state.projects</code>) جاهزة في المحرك! ستُفتح في <strong>الدفعة 2</strong> شاشة تصميم أبعاد الهاتف وخاماته مع حساب الحجم الداخلي والوزن حياً بـ SVG.
+          </p>
+          <span class="badge badge-accent">الدفعة القادمة: الدفعة 2</span>
+        </div>
+      </section>
+
+      <!-- 3. السوق والمنافسون (جاهز للدفعة 5 و11 و13) -->
+      <section class="view-section" data-view="market">
+        <div class="card placeholder-box">
+          <div class="placeholder-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          </div>
+          <h2 class="card-title">السوق العالمي والمورّدون</h2>
+          <p class="card-subtitle" style="max-width:440px;">
+            هنا ستظهر المبيعات الأسبوعية والمراجعات التقنية (الدفعة 5)، وعقود المورّدين مثل كوالترون ولومينيكس (الدفعة 11)، والشركات الثماني المنافسة بالذكاء الاصطناعي (الدفعة 13).
+          </p>
+          <span class="badge badge-info">شريحة السوق مهيأة في state.js</span>
+        </div>
+      </section>
+
+      <!-- 4. المالية -->
+      <section class="view-section" data-view="finance">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">الرصيد الحالي</span>
+            <span id="fin-cash-total" class="stat-value ltr">$0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">إيرادات الربع</span>
+            <span id="fin-q-income" class="stat-value ltr" style="color:var(--success);">$0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">مصاريف الربع</span>
+            <span id="fin-q-expense" class="stat-value ltr" style="color:var(--danger);">$0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">التكلفة الأسبوعية</span>
+            <span id="fin-weekly-burn" class="stat-value ltr">$0</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">التقارير الربع سنوية</h2>
+          </div>
+          <div id="finance-reports" class="ledger-table"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">دفتر الحركات المالية الأخيرة</h2>
+          </div>
+          <div id="finance-ledger" class="ledger-table"></div>
+        </div>
+      </section>
+
+      <!-- 5. الحفظ والإعدادات -->
+      <section class="view-section" data-view="settings">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">خانات الحفظ المحلية</h2>
+              <p id="storage-usage-text" class="card-subtitle">0 KB</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-action="open-export-modal">تصدير / استيراد JSON</button>
+          </div>
+          <div class="progress-track" style="margin-bottom:12px;">
+            <div id="storage-usage-bar" class="progress-fill" style="width:2%;"></div>
+          </div>
+          <div id="save-slots-grid" class="slots-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">المظهر وإعدادات النظام</h2>
+          </div>
+          <div class="form-group">
+            <span class="form-label">ثيم الواجهة</span>
+            <div class="theme-switcher">
+              <button type="button" class="theme-pill active" data-theme-choice="dark">داكن</button>
+              <button type="button" class="theme-pill" data-theme-choice="oled">OLED أسود</button>
+              <button type="button" class="theme-pill" data-theme-choice="light">فاتح</button>
+            </div>
+          </div>
+          <div class="roadmap-item" style="margin-bottom:10px;">
+            <div>
+              <div style="font-weight:700;font-size:0.88rem;">الحفظ التلقائي</div>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">يحفظ تلقائياً في خانة Autosave مع نهاية كل ربع سنة</div>
+            </div>
+            <button type="button" id="btn-toggle-autosave" class="btn btn-primary btn-sm" data-action="toggle-autosave">مفعّل</button>
+          </div>
+          <button type="button" class="btn btn-danger btn-block" data-action="new-company">
+            العودة لشاشة التأسيس (إنشاء شركة جديدة)
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-btn active" data-route="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>المقر</span>
+        </button>
+        <button type="button" class="nav-btn" data-route="projects">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+          <span>المشاريع</span>
+        </button>
+        <button type="button" class="nav-btn" data-route="market">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          <span>السوق</span>
+        </button>
+        <button type="button" class="nav-btn" data-route="finance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>المالية</span>
+        </button>
+        <button type="button" class="nav-btn" data-route="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>الحفظ</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- نافذة التصدير والاستيراد -->
+  <div id="modal-backup" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="card-title">النسخ الاحتياطي والاستيراد (JSON)</h3>
+        <button type="button" class="modal-close" data-action="close-modal">×</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="textarea-export-json">تصدير شركتك الحالية:</label>
+        <textarea id="textarea-export-json" class="textarea-field" readonly></textarea>
+        <div class="btn-row" style="margin-top:6px;">
+          <button type="button" class="btn btn-primary btn-sm" data-action="copy-export-json">نسخ النص</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="download-export-json">تنزيل ملف .json</button>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border-subtle);width:100%;margin:4px 0;">
+
+      <div class="form-group">
+        <label class="form-label" for="textarea-import-json">استيراد حفظ (لصق نص JSON أو اختيار ملف):</label>
+        <textarea id="textarea-import-json" class="textarea-field" placeholder='الصق محتوى ملف الحفظ هنا...'></textarea>
+        <div class="btn-row" style="margin-top:6px;">
+          <button type="button" class="btn btn-primary btn-sm" data-action="import-paste-json">استعادة من النص</button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            اختيار ملف .json
+            <input type="file" id="input-import-file" accept=".json,application/json" class="hidden">
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- تحميل السكربتات بترتيب الاعتمادية الدقيق (يعمل على GitHub Pages و file:// معاً) -->
+  <script src="./data/founding-presets.js"></script>
+  <script src="./core/event-bus.js"></script>
+  <script src="./core/state.js"></script>
+  <script src="./core/save-manager.js"></script>
+  <script src="./core/time-engine.js"></script>
+  <script src="./ui/router.js"></script>
+  <script src="./ui/ui.js"></script>
+  <script src="./ui/app.js"></script>
+</body>
+</html>
