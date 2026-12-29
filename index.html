@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b1120">
-  <title>عالم الهواتف | Phone World — الدفعة 2</title>
+  <title>عالم الهواتف | Phone World — الدفعة 3</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./styles-themes.css">
   <link rel="stylesheet" href="./styles-base.css">
   <link rel="stylesheet" href="./styles-studio.css">
+  <link rel="stylesheet" href="./styles-hardware.css">
 </head>
 <body>
 
@@ -20,9 +21,9 @@
        ========================================================= -->
   <main id="wizard-screen" class="wizard-screen">
     <header class="hero-header">
-      <span class="badge badge-accent">الدفعة 2 • استوديو التصميم الصناعي V1</span>
+      <span class="badge badge-accent">الدفعة 3 • مهندس العتاد والحجم الداخلي X-Ray</span>
       <h1 class="hero-title">عالم الهواتف</h1>
-      <p class="hero-desc">أسّس شركتك التقنية، هندس هيكل هاتفك بفيزياء حقيقية، ونافس عمالقة السوق.</p>
+      <p class="hero-desc">صمّم هيكل هاتفك، احشر القطع الداخلية بفيزياء حقيقية، وتحدّى الحرارة والاختناق.</p>
     </header>
 
     <section id="wizard-resume-card" class="card hidden">
@@ -141,7 +142,7 @@
           <div class="stat-box">
             <span class="stat-label">المشاريع النشطة</span>
             <span id="stat-projects-count" class="stat-value">0 / 3</span>
-            <span class="stat-hint">الدفعة 2 • Schema v2</span>
+            <span class="stat-hint">الدفعة 3 • Schema v3</span>
           </div>
         </div>
 
@@ -149,9 +150,9 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">إجراء سريع</h2>
-              <p class="card-subtitle">صمّم أول هاتف لك وشاهد تأثير السمك والخامات على الحجم الداخلي والانحناء</p>
+              <p class="card-subtitle">صمّم هيكل هاتفك وركّب المعالج والتبريد والبطارية داخل الحجم الداخلي الحي</p>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" data-action="project-create">+ تصميم هاتف جديد</button>
+            <button type="button" class="btn btn-primary btn-sm" data-action="project-create">+ هندسة هاتف جديد</button>
           </div>
         </div>
 
@@ -169,20 +170,20 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">تقدّم البناء (المرحلة الأولى)</h2>
-              <p class="card-subtitle">هيكل مسطّح بالبادئات لرفع فوري وسهل على GitHub Pages</p>
+              <p class="card-subtitle">هيكل مسطّح بالبادئات • كل دفعة ترقّي الحفظ تلقائياً</p>
             </div>
           </div>
           <div id="dashboard-roadmap" class="roadmap-list"></div>
         </div>
       </section>
 
-      <!-- 2. المشاريع واستوديو التصميم الصناعي V1 (الدفعة 2) -->
+      <!-- 2. المشاريع (المصمم الصناعي + مهندس العتاد) -->
       <section class="view-section" data-view="projects">
         <div class="card">
           <div class="card-header">
             <div>
               <h2 class="card-title">مشاريع الشركة الحالية</h2>
-              <p class="card-subtitle">يمكنك تصميم حتى 3 نماذج هواتف بالتوازي ومقارنة فيزيائيتها</p>
+              <p class="card-subtitle">بدّل بحرية بين طاولة التصميم وطاولة مهندس العتاد لحل التعارضات الفيزيائية</p>
             </div>
             <button type="button" class="btn btn-primary btn-sm" data-action="project-create">+ مشروع جديد</button>
           </div>
@@ -194,134 +195,243 @@
           <div class="placeholder-icon">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
           </div>
-          <h2 class="card-title">استوديو التصميم الصناعي جاهز</h2>
-          <p class="card-subtitle" style="max-width:420px;">
-            اضغط على «مشروع جديد» لفتح طاولة التصميم، التحكم بالأبعاد والخامات، ورؤية الحجم الداخلي الصافي والوزن وصلابة الانحناء مباشرة.
+          <h2 class="card-title">طاولة الهندسة والتصميم جاهزة</h2>
+          <p class="card-subtitle" style="max-width:440px;">
+            أنشئ مشروعك الأول لتصمّم الهيكل الخارجي، ثم تنتقل لمهندس العتاد لتركيب المعالج والشاشة والكاميرات والتبريد والبطارية داخل الحجم الصافي!
           </p>
-          <button type="button" class="btn btn-primary" data-action="project-create">بدء أول تصميم هاتف</button>
+          <button type="button" class="btn btn-primary" data-action="project-create">بدء أول مشروع هاتف</button>
         </div>
 
-        <!-- مساحة عمل الاستوديو الفعلية -->
+        <!-- شريط التبديل بين دور المصمم الصناعي ودور مهندس العتاد -->
+        <div id="workspace-role-bar" class="workspace-role-bar hidden">
+          <button type="button" class="role-switch-btn active" data-work-mode="design">
+            1. المصمم الصناعي (الهيكل)
+          </button>
+          <button type="button" class="role-switch-btn" data-work-mode="hardware">
+            2. مهندس العتاد (القطع الداخلية)
+          </button>
+        </div>
+
+        <!-- مساحة عمل المشروع (عمود معاينة + عمود تحكم) -->
         <div id="studio-workspace" class="studio-layout hidden">
 
-          <!-- العمود الأيمن/العلوي: معاينة SVG الحية + الفيزياء -->
+          <!-- العمود الأيمن/العلوي: المعاينة الحية 4 زوايا + الفيزياء + ميزانية الحجم -->
           <div class="card studio-stage-card">
-            <div class="view-angle-tabs">
+            <div class="view-angle-tabs cols-4">
               <button type="button" class="angle-btn active" data-angle="back">الظهر</button>
               <button type="button" class="angle-btn" data-angle="front">الواجهة</button>
-              <button type="button" class="angle-btn" data-angle="side">الجانب والسمك</button>
+              <button type="button" class="angle-btn" data-angle="side">الجانب</button>
+              <button type="button" class="angle-btn" data-angle="internal">X-Ray</button>
             </div>
 
             <div class="phone-stage">
               <div id="studio-svg-stage"></div>
-              <div id="studio-dim-caption" class="dim-caption">161.0 × 75.2 × 8.2 mm</div>
+              <div id="studio-dim-caption" class="dim-caption">161.0 × 75.2 × 8.3 mm</div>
             </div>
 
+            <!-- شريط ميزانية الحجم الداخلي الحي (الدفعة 3) -->
+            <div id="hw-volume-box" class="volume-budget-box"></div>
+
+            <!-- بطاقات الفيزياء الكاملة -->
             <div id="studio-physics-grid" class="physics-grid"></div>
             <div id="studio-physics-flags" class="physics-flags"></div>
 
-            <button type="button" class="btn btn-primary btn-block" data-action="design-lock-stage">
-              اعتماد الهيكل الهندسي (جاهز للدفعة 3)
-            </button>
+            <div id="hw-bom-summary" class="bom-summary-bar"></div>
           </div>
 
-          <!-- العمود الأيسر/السفلي: أدوات التحكم بالأبعاد والخامات والشكل -->
+          <!-- العمود الأيسر/السفلي: يتبدل بين المصمم الصناعي ومهندس العتاد -->
           <div class="card">
-            <div class="form-group">
-              <label class="form-label" for="input-project-name">اسم الهاتف / الطراز</label>
-              <input type="text" id="input-project-name" class="input-field" maxlength="30" placeholder="مثال: Nova X1 Pro">
-            </div>
 
-            <div class="form-group">
-              <span class="form-label">قوالب هندسية سريعة (للتجربة الفورية)</span>
-              <div class="btn-row">
-                <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="compact">مدمج مريح</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="flagship">رائد تيتانيوم</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="gaming">وحش ألعاب معدني</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="budget">اقتصادي خفيف</button>
+            <!-- ================= لوحة 1: المصمم الصناعي ================= -->
+            <div id="pane-role-design">
+              <div class="form-group">
+                <label class="form-label" for="input-project-name">اسم الهاتف / الطراز</label>
+                <input type="text" id="input-project-name" class="input-field" maxlength="30" placeholder="مثال: Nova X1 Pro">
               </div>
-            </div>
 
-            <div class="studio-tabs">
-              <button type="button" class="studio-tab-btn active" data-studio-tab="dims">الأبعاد والحواف</button>
-              <button type="button" class="studio-tab-btn" data-studio-tab="materials">الخامات والهيكل</button>
-              <button type="button" class="studio-tab-btn" data-studio-tab="style">الكاميرا والألوان</button>
-            </div>
-
-            <!-- تبويب 1: الأبعاد والحواف -->
-            <div id="studio-pane-dims">
-              <div class="slider-group">
-                <div class="slider-top">
-                  <span class="slider-label">الطول (Length)</span>
-                  <span id="val-length" class="slider-val">161.0 mm</span>
+              <div class="form-group">
+                <span class="form-label">قوالب هيكل سريعة</span>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="compact">مدمج مريح</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="flagship">رائد تيتانيوم</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="gaming">وحش ألعاب معدني</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="budget">اقتصادي خفيف</button>
                 </div>
-                <input type="range" id="range-length" class="range-input" min="135" max="175" step="0.5" value="161">
-                <div class="slider-hints"><span>135 مم (مدمج)</span><span>175 مم (عملاق)</span></div>
               </div>
 
-              <div class="slider-group">
-                <div class="slider-top">
-                  <span class="slider-label">العرض (Width)</span>
-                  <span id="val-width" class="slider-val">75.2 mm</span>
+              <div class="studio-tabs">
+                <button type="button" class="studio-tab-btn active" data-studio-tab="dims">الأبعاد والحواف</button>
+                <button type="button" class="studio-tab-btn" data-studio-tab="materials">الخامات والهيكل</button>
+                <button type="button" class="studio-tab-btn" data-studio-tab="style">الكاميرا والألوان</button>
+              </div>
+
+              <div id="studio-pane-dims">
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <span class="slider-label">الطول (Length)</span>
+                    <span id="val-length" class="slider-val">161.0 mm</span>
+                  </div>
+                  <input type="range" id="range-length" class="range-input" min="135" max="175" step="0.5" value="161">
+                  <div class="slider-hints"><span>135 مم (مدمج)</span><span>175 مم (عملاق)</span></div>
                 </div>
-                <input type="range" id="range-width" class="range-input" min="64" max="82" step="0.2" value="75.2">
-                <div class="slider-hints"><span>64 مم (بيد واحدة)</span><span>82 مم (عريض جداً)</span></div>
-              </div>
 
-              <div class="slider-group">
-                <div class="slider-top">
-                  <span class="slider-label">السمك (Thickness)</span>
-                  <span id="val-thickness" class="slider-val">8.2 mm</span>
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <span class="slider-label">العرض (Width)</span>
+                    <span id="val-width" class="slider-val">75.2 mm</span>
+                  </div>
+                  <input type="range" id="range-width" class="range-input" min="64" max="82" step="0.2" value="75.2">
+                  <div class="slider-hints"><span>64 مم (بيد واحدة)</span><span>82 مم (عريض جداً)</span></div>
                 </div>
-                <input type="range" id="range-thickness" class="range-input" min="5.8" max="11.5" step="0.1" value="8.2">
-                <div class="slider-hints"><span>5.8 مم (خطر انحناء!)</span><span>11.5 مم (مساحة ضخمة)</span></div>
+
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <span class="slider-label">السمك (Thickness)</span>
+                    <span id="val-thickness" class="slider-val">8.3 mm</span>
+                  </div>
+                  <input type="range" id="range-thickness" class="range-input" min="5.8" max="11.5" step="0.1" value="8.3">
+                  <div class="slider-hints"><span>5.8 مم (ضيق وخطر انحناء)</span><span>11.5 مم (مساحة ضخمة)</span></div>
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label">شكل الحواف الجانبية</span>
+                  <div id="studio-edge-grid" class="choice-grid-2 cols-3"></div>
+                </div>
               </div>
 
-              <div class="form-group">
-                <span class="form-label">شكل الحواف الجانبية</span>
-                <div id="studio-edge-grid" class="choice-grid-2 cols-3"></div>
+              <div id="studio-pane-materials" class="hidden">
+                <div class="form-group">
+                  <span class="form-label">خامة الإطار (الصلابة، الوزن، التبديد الحراري)</span>
+                  <div id="studio-frame-grid" class="choice-grid-2"></div>
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label">خامة الظهر (الشحن اللاسلكي والتبريد)</span>
+                  <div id="studio-back-grid" class="choice-grid-2"></div>
+                </div>
               </div>
+
+              <div id="studio-pane-style" class="hidden">
+                <div class="form-group">
+                  <span class="form-label">تصميم جزيرة الكاميرات</span>
+                  <div id="studio-camera-grid" class="choice-grid-2"></div>
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label">حواف الشاشة الأمامية</span>
+                  <div id="studio-bezel-grid" class="choice-grid-2 cols-3"></div>
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label">شكل الكاميرا الأمامية</span>
+                  <div id="studio-cutout-grid" class="choice-grid-2 cols-3"></div>
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label">لون الظهر</span>
+                  <div id="studio-back-colors" class="swatch-grid"></div>
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label">لون الإطار الجانبي</span>
+                  <div id="studio-frame-colors" class="swatch-grid"></div>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-block" style="margin-top:8px;" data-action="design-lock-stage">
+                اعتماد الهيكل والانتقال إلى مهندس العتاد ←
+              </button>
             </div>
 
-            <!-- تبويب 2: الخامات والهيكل -->
-            <div id="studio-pane-materials" class="hidden">
+            <!-- ================= لوحة 2: مهندس العتاد (Batch 3) ================= -->
+            <div id="pane-role-hardware" class="hidden">
               <div class="form-group">
-                <span class="form-label">خامة الإطار (تؤثر على الصلابة والوزن والحرارة)</span>
-                <div id="studio-frame-grid" class="choice-grid-2"></div>
+                <span class="form-label">حزم عتاد جاهزة (حسب الفئة المستهدفة)</span>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="hw-preset" data-hw-preset="budget">اقتصادي</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="hw-preset" data-hw-preset="midrange_killer">قاتل المتوسطة</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="hw-preset" data-hw-preset="gaming_beast">وحش ألعاب</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-action="hw-preset" data-hw-preset="camera_flagship">رائد تصوير 1"</button>
+                </div>
               </div>
 
-              <div class="form-group">
-                <span class="form-label">خامة الظهر (تؤثر على الشحن اللاسلكي والتبريد)</span>
-                <div id="studio-back-grid" class="choice-grid-2"></div>
-              </div>
-            </div>
-
-            <!-- تبويب 3: الكاميرا والواجهة والألوان -->
-            <div id="studio-pane-style" class="hidden">
-              <div class="form-group">
-                <span class="form-label">تصميم جزيرة الكاميرات</span>
-                <div id="studio-camera-grid" class="choice-grid-2"></div>
+              <div class="studio-tabs">
+                <button type="button" class="studio-tab-btn active" data-hw-tab="compute">المعالج والرام</button>
+                <button type="button" class="studio-tab-btn" data-hw-tab="display_cam">الشاشة والكاميرا</button>
+                <button type="button" class="studio-tab-btn" data-hw-tab="power_cool">البطارية والتبريد</button>
               </div>
 
-              <div class="form-group">
-                <span class="form-label">حواف الشاشة الأمامية</span>
-                <div id="studio-bezel-grid" class="choice-grid-2 cols-3"></div>
+              <!-- تبويب عتاد 1: المعالج والذاكرة -->
+              <div id="hw-pane-compute">
+                <div class="form-group">
+                  <span class="form-label">المعالج (SoC) — راقب القوة مقابل الحرارة والحجم</span>
+                  <div id="hw-soc-grid" class="hw-card-grid"></div>
+                </div>
+                <div class="form-group">
+                  <span class="form-label">الذاكرة العشوائية والتخزين</span>
+                  <div id="hw-mem-grid" class="choice-grid-2"></div>
+                </div>
               </div>
 
-              <div class="form-group">
-                <span class="form-label">شكل الكاميرا الأمامية</span>
-                <div id="studio-cutout-grid" class="choice-grid-2 cols-3"></div>
+              <!-- تبويب عتاد 2: الشاشة والكاميرات -->
+              <div id="hw-pane-display-cam" class="hidden">
+                <div class="form-group">
+                  <span class="form-label">لوحة الشاشة — لاحظ أن LCD أسمك وتقلّص المساحة الداخلية!</span>
+                  <div id="hw-display-grid" class="hw-card-grid"></div>
+                </div>
+                <div class="form-group">
+                  <span class="form-label">حساس الكاميرا الرئيسية — الحساس الأكبر يرفع البروز والضوء</span>
+                  <div id="hw-maincam-grid" class="hw-card-grid"></div>
+                </div>
+                <div class="form-group">
+                  <span class="form-label">العدسات المساعدة والتقريب البصري</span>
+                  <div id="hw-seccam-grid" class="choice-grid-2"></div>
+                </div>
               </div>
 
-              <div class="form-group">
-                <span class="form-label">لون الظهر</span>
-                <div id="studio-back-colors" class="swatch-grid"></div>
+              <!-- تبويب عتاد 3: البطارية والتبريد والمقاومة -->
+              <div id="hw-pane-power-cool" class="hidden">
+                <div class="form-group">
+                  <span class="form-label">نظام التبريد الداخلي — يمنع الاختناق الحراري مقابل المساحة</span>
+                  <div id="hw-cooling-grid" class="hw-card-grid"></div>
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label">كيمياء البطارية (كثافة الطاقة بالـ mAh/cm³)</span>
+                  <div id="hw-batchem-grid" class="choice-grid-2 cols-3"></div>
+                </div>
+
+                <div class="slider-group">
+                  <div class="slider-top">
+                    <span class="slider-label">سعة البطارية المستهدفة</span>
+                    <span id="val-battery-mah" class="slider-val">5000 mAh</span>
+                  </div>
+                  <input type="range" id="range-battery-mah" class="range-input" min="2800" max="8000" step="100" value="5000">
+                  <div class="slider-hints">
+                    <span id="hw-max-fit-hint">أقصى سعة متاحة: —</span>
+                    <button type="button" class="btn btn-primary btn-sm" style="padding:3px 9px;font-size:0.74rem;" data-action="hw-autofit-battery">ملء الفراغ تلقائياً</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label">قدرة الشحن السلكي</span>
+                  <div id="hw-charging-grid" class="choice-grid-2 cols-3"></div>
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label">الشحن اللاسلكي</span>
+                  <div id="hw-wireless-grid" class="choice-grid-2 cols-3"></div>
+                </div>
+
+                <div class="form-group">
+                  <span class="form-label">معيار مقاومة الماء والغبار</span>
+                  <div id="hw-ip-grid" class="choice-grid-2 cols-3"></div>
+                </div>
               </div>
 
-              <div class="form-group">
-                <span class="form-label">لون الإطار المعدني/الجانبي</span>
-                <div id="studio-frame-colors" class="swatch-grid"></div>
-              </div>
+              <button type="button" class="btn btn-primary btn-block" style="margin-top:8px;" data-action="hw-lock-stage">
+                اعتماد تجميع العتاد (جاهز لمختبر الاختبارات — الدفعة 4)
+              </button>
             </div>
 
           </div>
@@ -336,9 +446,9 @@
           </div>
           <h2 class="card-title">السوق العالمي والمورّدون</h2>
           <p class="card-subtitle" style="max-width:440px;">
-            بعد إتمام استوديو التصميم الآن في الدفعة 2، سنضيف في <strong>الدفعة 3</strong> اختيار القطع الداخلية (المعالج، الشاشة، البطارية، التبريد) ثم الإطلاق والمراجعات في الدفعة 5.
+            بعد الانتهاء من التصميم والعتاد الآن في الدفعة 3، سنبني في <strong>الدفعة 4</strong> مختبر الاختبارات الفيزيائية الشاملة، ثم الإطلاق والمبيعات والمراجعات الذكية في <strong>الدفعة 5</strong>.
           </p>
-          <span class="badge badge-info">جاهز للمراحل القادمة</span>
+          <span class="badge badge-info">كتالوج المورّدين مفعّل الآن في مهندس العتاد!</span>
         </div>
       </section>
 
@@ -379,7 +489,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">خانات الحفظ المحلية (Schema v2)</h2>
+              <h2 class="card-title">خانات الحفظ المحلية (Schema v3)</h2>
               <p id="storage-usage-text" class="card-subtitle">0 KB</p>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" data-action="open-export-modal">تصدير / استيراد JSON</button>
@@ -474,17 +584,20 @@
     </div>
   </div>
 
-  <!-- جميع الملفات مسطّحة في الجذر بترتيب الاعتمادية الدقيق -->
+  <!-- تحميل السكربتات المسطّحة بترتيب الاعتمادية الدقيق -->
   <script src="./data-founding-presets.js"></script>
   <script src="./data-design-parts.js"></script>
+  <script src="./data-components.js"></script>
   <script src="./core-event-bus.js"></script>
   <script src="./core-physics.js"></script>
   <script src="./core-state.js"></script>
   <script src="./core-save-manager.js"></script>
   <script src="./core-time-engine.js"></script>
   <script src="./systems-design-studio.js"></script>
+  <script src="./systems-hardware-builder.js"></script>
   <script src="./ui-router.js"></script>
   <script src="./ui-phone-preview.js"></script>
+  <script src="./ui-hardware.js"></script>
   <script src="./ui-studio.js"></script>
   <script src="./ui-main.js"></script>
   <script src="./ui-app.js"></script>

@@ -1,5 +1,5 @@
 /* =========================================================
-   نظام الحفظ القابل للترقية (Save Manager - v1 -> v2 Ready)
+   نظام الحفظ القابل للترقية (Save Manager - v1 -> v2 -> v3)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -30,7 +30,6 @@
     catch (e) { delete memoryStore[key]; }
   }
 
-  // خط أنابيب الترحيل التسلسلي (يرقّي حفظ الدفعة 1 إلى الدفعة 2 بسلاسة)
   var MIGRATIONS = {
     1: function (data) {
       if (!data.projects) {
@@ -40,6 +39,17 @@
         if (!data.projects.maxConcurrent || data.projects.maxConcurrent < 3) data.projects.maxConcurrent = 3;
       }
       data.meta.schemaVersion = 2;
+      return data;
+    },
+    2: function (data) {
+      var list = (data.projects && data.projects.activeProjects) || [];
+      for (var i = 0; i < list.length; i++) {
+        list[i].hardware = PW.State.deepMergeSafe(PW.State.createDefaultHardware(), list[i].hardware || {});
+        if (list[i].stage === 'design_ready') {
+          list[i].stage = 'hardware';
+        }
+      }
+      data.meta.schemaVersion = 3;
       return data;
     }
   };

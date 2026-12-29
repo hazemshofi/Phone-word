@@ -47,7 +47,7 @@
     container.appendChild(el);
     window.setTimeout(function () {
       if (el.parentNode) el.parentNode.removeChild(el);
-    }, 3000);
+    }, 3200);
   }
 
   function applyTheme(theme) {

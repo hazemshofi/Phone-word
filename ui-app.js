@@ -1,5 +1,5 @@
 /* =========================================================
-   نقطة تشغيل اللعبة (App Controller - Batch 2)
+   نقطة تشغيل اللعبة (App Controller - Batch 3)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -42,7 +42,7 @@
     URL.revokeObjectURL(url);
   }
 
-  function bindStudioInputs() {
+  function bindStudioAndHardwareInputs() {
     var projectNameInp = document.getElementById('input-project-name');
     projectNameInp.addEventListener('input', function () {
       var prj = PW.DesignStudio.getActiveProject();
@@ -70,6 +70,15 @@
         });
       })(sliders[i]);
     }
+
+    var batSlider = document.getElementById('range-battery-mah');
+    batSlider.addEventListener('input', function () {
+      var prj = PW.DesignStudio.getActiveProject();
+      if (!prj) return;
+      var mah = Number(batSlider.value);
+      document.getElementById('val-battery-mah').textContent = mah + ' mAh';
+      PW.State.dispatch('HARDWARE_UPDATE', { projectId: prj.id, patch: { batteryMah: mah } });
+    });
   }
 
   function bindGlobalEvents() {
@@ -119,7 +128,7 @@
           PW.UI.closeModal();
           PW.UI.showScreen('game');
           PW.Router.navigate('dashboard');
-          PW.UI.showToast('تم استيراد ملف الحفظ وترقيته إلى Schema v2 بنجاح!', 'success');
+          PW.UI.showToast('تم استيراد ملف الحفظ وترقيته إلى Schema v3 بنجاح!', 'success');
         } else {
           PW.UI.showToast(res.reason, 'danger');
         }
@@ -128,10 +137,10 @@
       reader.readAsText(file);
     });
 
-    bindStudioInputs();
+    bindStudioAndHardwareInputs();
 
     document.addEventListener('click', function (e) {
-      var target = e.target.closest('button, [data-action], [data-route], [data-speed], [data-theme-choice], [data-angle], [data-studio-tab]');
+      var target = e.target.closest('button, [data-action], [data-route], [data-speed], [data-theme-choice], [data-angle], [data-studio-tab], [data-hw-tab], [data-work-mode]');
       if (!target) return;
 
       if (target.hasAttribute('data-route')) {
@@ -156,9 +165,25 @@
         return;
       }
 
+      if (target.hasAttribute('data-work-mode')) {
+        var wm = target.getAttribute('data-work-mode');
+        PW.State.getRuntime().projectWorkspaceMode = wm;
+        if (wm === 'hardware') {
+          PW.State.getRuntime().studioAngle = 'internal';
+        }
+        PW.UIStudio.renderStudio();
+        return;
+      }
+
       if (target.hasAttribute('data-studio-tab')) {
         PW.State.getRuntime().studioSubTab = target.getAttribute('data-studio-tab');
         PW.UIStudio.renderStudio();
+        return;
+      }
+
+      if (target.hasAttribute('data-hw-tab')) {
+        PW.State.getRuntime().hardwareSubTab = target.getAttribute('data-hw-tab');
+        PW.UIHardware.renderHardware();
         return;
       }
 
@@ -198,7 +223,7 @@
           PW.UI.showScreen('wizard');
           break;
 
-        /* ---------- أفعال استوديو التصميم (الدفعة 2) ---------- */
+        /* ---------- مشاريع وتصميم (الدفعة 2) ---------- */
         case 'project-create': {
           var st = PW.State.getState();
           if (st.projects.activeProjects.length >= st.projects.maxConcurrent) {
@@ -206,10 +231,12 @@
             return;
           }
           var num = st.projects.activeProjects.length + 1;
+          PW.State.getRuntime().projectWorkspaceMode = 'design';
+          PW.State.getRuntime().studioAngle = 'back';
           PW.State.dispatch('PROJECT_CREATE', { name: st.company.name + ' X' + num });
           PW.SaveManager.saveToSlot('autosave');
           PW.Router.navigate('projects');
-          PW.UI.showToast('تم فتح مشروع تصميم جديد!', 'success');
+          PW.UI.showToast('تم فتح مشروع هاتف جديد!', 'success');
           break;
         }
         case 'project-select':
@@ -224,10 +251,8 @@
         case 'design-set': {
           var actP = PW.DesignStudio.getActiveProject();
           if (!actP) return;
-          var field = target.getAttribute('data-field');
-          var val = target.getAttribute('data-value');
           var patch = {};
-          patch[field] = val;
+          patch[target.getAttribute('data-field')] = target.getAttribute('data-value');
           PW.State.dispatch('DESIGN_UPDATE', { projectId: actP.id, patch: patch });
           PW.UIStudio.renderStudio();
           break;
@@ -237,7 +262,7 @@
           if (!prjP) return;
           PW.DesignStudio.applyPresetTemplate(prjP.id, target.getAttribute('data-preset'));
           PW.UIStudio.renderStudio();
-          PW.UI.showToast('تم تطبيق القالب الهندسي السريع.', 'info');
+          PW.UI.showToast('تم تطبيق قالب الهيكل الهندسي.', 'info');
           break;
         }
         case 'design-lock-stage': {
@@ -245,12 +270,59 @@
           if (!lPrj) return;
           var metrics = PW.DesignStudio.getLiveMetrics(lPrj);
           if (metrics.rigidityScore < 42) {
-            PW.UI.showToast('تحذير: صلابة الهيكل خطيرة جداً! قوِّ الإطار أو زد السمك قبل الاعتماد.', 'danger');
+            PW.UI.showToast('صلابة الهيكل خطيرة جداً! قوِّ الإطار أو زد السمك قبل الانتقال للعتاد.', 'danger');
             return;
           }
           PW.State.dispatch('DESIGN_LOCK_STAGE', { projectId: lPrj.id });
+          PW.State.getRuntime().projectWorkspaceMode = 'hardware';
+          PW.State.getRuntime().studioAngle = 'internal';
           PW.SaveManager.saveToSlot('autosave');
-          PW.UI.showToast('تم اعتماد الهيكل الهندسي! جاهز لتركيب العتاد في الدفعة 3.', 'success');
+          PW.UIStudio.renderStudio();
+          PW.UI.showToast('تم اعتماد الهيكل! أنت الآن على طاولة مهندس العتاد.', 'success');
+          break;
+        }
+
+        /* ---------- مهندس العتاد (الدفعة 3) ---------- */
+        case 'hw-set': {
+          var hPrj = PW.DesignStudio.getActiveProject();
+          if (!hPrj) return;
+          var hPatch = {};
+          hPatch[target.getAttribute('data-field')] = target.getAttribute('data-value');
+          PW.State.dispatch('HARDWARE_UPDATE', { projectId: hPrj.id, patch: hPatch });
+          PW.UIStudio.renderStudio();
+          break;
+        }
+        case 'hw-preset': {
+          var hpPrj = PW.DesignStudio.getActiveProject();
+          if (!hpPrj) return;
+          PW.HardwareBuilder.applyHardwarePreset(hpPrj.id, target.getAttribute('data-hw-preset'));
+          PW.UIStudio.renderStudio();
+          PW.UI.showToast('تم تطبيق حزمة العتاد؛ راقب شريط الحجم الداخلي X-Ray!', 'info');
+          break;
+        }
+        case 'hw-autofit-battery': {
+          var abPrj = PW.DesignStudio.getActiveProject();
+          if (!abPrj) return;
+          var fitRes = PW.HardwareBuilder.autoFitBattery(abPrj.id);
+          if (fitRes && fitRes.ok) {
+            PW.UIStudio.renderStudio();
+            PW.UI.showToast('تم ضبط البطارية تلقائياً إلى ' + fitRes.batteryMah + ' mAh لملء الفراغ المتبقي.', 'success');
+          } else if (fitRes) {
+            PW.UI.showToast(fitRes.reason, 'danger');
+          }
+          break;
+        }
+        case 'hw-lock-stage': {
+          var hlPrj = PW.DesignStudio.getActiveProject();
+          if (!hlPrj) return;
+          var hm = PW.DesignStudio.getLiveMetrics(hlPrj);
+          if (hm.hardConflicts.length > 0) {
+            PW.UI.showToast('يوجد ' + hm.hardConflicts.length + ' تعارض فيزيائي يمنع الاعتماد! حلّه أولاً.', 'danger');
+            return;
+          }
+          PW.State.dispatch('HARDWARE_LOCK_STAGE', { projectId: hlPrj.id });
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast('تم اعتماد النموذج الأولي بالكامل (BOM $' + hm.totalBomCost + ')! جاهز لاختبارات الدفعة 4.', 'success');
           break;
         }
 
@@ -331,6 +403,10 @@
     });
 
     PW.EventBus.on('design:updated', function () {
+      PW.UIStudio.renderLiveOnly();
+    });
+
+    PW.EventBus.on('hardware:updated', function () {
       PW.UIStudio.renderLiveOnly();
     });
 

@@ -1,11 +1,11 @@
 /* =========================================================
-   الحالة المركزية للعبة (12 شريحة - Schema v2 | Batch 2)
+   الحالة المركزية للعبة (12 شريحة - Schema v3 | Batch 3)
    ========================================================= */
 (function (PW) {
   'use strict';
 
-  var SCHEMA_VERSION = 2;
-  var BATCH_BUILT = 2;
+  var SCHEMA_VERSION = 3;
+  var BATCH_BUILT = 3;
 
   function generateId(prefix) {
     var rand = Math.floor(Math.random() * 1000000).toString(36);
@@ -40,7 +40,7 @@
     return {
       lengthMm: 161.0,
       widthMm: 75.2,
-      thicknessMm: 8.2,
+      thicknessMm: 8.3,
       edgeProfile: 'micro_curve',
       frameMaterial: 'aluminum',
       backMaterial: 'glass_matte',
@@ -52,6 +52,22 @@
     };
   }
 
+  function createDefaultHardware() {
+    return {
+      socId: 'dimensa_v7200',
+      memoryId: '8_256_ufs3',
+      displayId: 'orient_oled_120',
+      mainCamId: 'sensora_108_std',
+      secCamId: 'sec_uw12',
+      coolingId: 'copper_pipe',
+      batteryChemId: 'lipo_std',
+      batteryMah: 5000,
+      chargingId: '67w',
+      wirelessId: 'none',
+      ipRatingId: 'ip54'
+    };
+  }
+
   function createNewProjectObject(name) {
     return {
       id: generateId('prj'),
@@ -60,7 +76,7 @@
       stage: 'design',
       createdAt: new Date().toISOString(),
       design: createDefaultDesign(),
-      hardware: {},
+      hardware: createDefaultHardware(),
       software: {},
       audio: {},
       business: {},
@@ -170,8 +186,10 @@
   var runtime = {
     activeRoute: 'dashboard',
     activeModal: null,
-    studioAngle: 'back',     // back | front | side
-    studioSubTab: 'dims',    // dims | materials | style
+    projectWorkspaceMode: 'design', // design | hardware
+    studioAngle: 'back',            // back | front | side | internal
+    studioSubTab: 'dims',           // dims | materials | style
+    hardwareSubTab: 'compute',      // compute | display_cam | power_cool
     officeCamera: { x: 0, y: 0 },
     playersOnline: {},
     livePhysicsCache: {}
@@ -188,9 +206,7 @@
       type: type || 'info',
       message: String(message || '')
     });
-    if (state.logs.length > 60) {
-      state.logs.length = 60;
-    }
+    if (state.logs.length > 60) state.logs.length = 60;
   }
 
   function pushLedger(amount, category, label) {
@@ -202,14 +218,9 @@
       label: label || ''
     };
     state.finance.recentLedger.unshift(entry);
-    if (state.finance.recentLedger.length > 100) {
-      state.finance.recentLedger.length = 100;
-    }
-    if (amount >= 0) {
-      state.finance.quarterIncome += amount;
-    } else {
-      state.finance.quarterExpense += Math.abs(amount);
-    }
+    if (state.finance.recentLedger.length > 100) state.finance.recentLedger.length = 100;
+    if (amount >= 0) state.finance.quarterIncome += amount;
+    else state.finance.quarterExpense += Math.abs(amount);
   }
 
   function findProject(id) {
@@ -242,7 +253,7 @@
 
         pushLedger(origin.cash, 'capital', 'رأس المال التأسيسي (' + origin.name + ')');
         addLog('finance', 'تم تأسيس شركة «' + state.company.name + '» برأس مال $' + origin.cash.toLocaleString('en-US') + '.');
-        addLog('info', 'استوديو التصميم الصناعي V1 مفتوح الآن! انتقل لتبويب «المشاريع» لهندسة أول هاتف.');
+        addLog('info', 'قسم التصميم وقسم مهندس العتاد مفتوحان الآن! ابدأ هندسة أول هاتف من تبويب «المشاريع».');
 
         state.meta.updatedAt = now;
         PW.EventBus.emit('state:changed', { action: actionType });
@@ -255,7 +266,7 @@
         var prj = createNewProjectObject(payload.name || (state.company.name + ' 1'));
         state.projects.activeProjects.unshift(prj);
         state.projects.selectedProjectId = prj.id;
-        addLog('info', 'بدأ قسم التصميم الصناعي العمل على مشروع «' + prj.name + '».');
+        addLog('info', 'تم فتح مشروع هاتف جديد «' + prj.name + '» على طاولة التصميم والعتاد.');
         state.meta.updatedAt = now;
         PW.EventBus.emit('project:changed', { project: prj });
         PW.EventBus.emit('state:changed', { action: actionType });
@@ -271,9 +282,7 @@
       case 'PROJECT_DELETE': {
         var list = state.projects.activeProjects;
         for (var i = list.length - 1; i >= 0; i--) {
-          if (list[i].id === payload.projectId) {
-            list.splice(i, 1);
-          }
+          if (list[i].id === payload.projectId) list.splice(i, 1);
         }
         if (state.projects.selectedProjectId === payload.projectId) {
           state.projects.selectedProjectId = list.length ? list[0].id : null;
@@ -306,13 +315,40 @@
         break;
       }
 
+      case 'HARDWARE_UPDATE': {
+        var hProj = findProject(payload.projectId || state.projects.selectedProjectId);
+        if (!hProj) return;
+        if (!hProj.hardware || typeof hProj.hardware !== 'object') {
+          hProj.hardware = createDefaultHardware();
+        }
+        var hPatch = payload.patch || {};
+        var hKeys = Object.keys(hPatch);
+        for (var hk = 0; hk < hKeys.length; hk++) {
+          hProj.hardware[hKeys[hk]] = hPatch[hKeys[hk]];
+        }
+        state.meta.updatedAt = now;
+        PW.EventBus.emit('hardware:updated', { project: hProj });
+        break;
+      }
+
       case 'DESIGN_LOCK_STAGE': {
         var lp = findProject(payload.projectId || state.projects.selectedProjectId);
         if (!lp) return;
-        lp.stage = 'design_ready';
-        addLog('info', 'تم اعتماد الهيكل الهندسي لمشروع «' + lp.name + '» وهو جاهز الآن لتركيب العتاد في الدفعة 3.');
+        if (lp.stage === 'design') lp.stage = 'hardware';
+        addLog('info', 'تم اعتماد هيكل «' + lp.name + '» وانتقاله إلى طاولة مهندس العتاد.');
         state.meta.updatedAt = now;
         PW.EventBus.emit('project:changed', { project: lp });
+        PW.EventBus.emit('state:changed', { action: actionType });
+        break;
+      }
+
+      case 'HARDWARE_LOCK_STAGE': {
+        var hp = findProject(payload.projectId || state.projects.selectedProjectId);
+        if (!hp) return;
+        hp.stage = 'prototype_ready';
+        addLog('finance', 'اكتمل تجميع العتاد لمشروع «' + hp.name + '»! النموذج جاهز لمختبر الاختبارات الفيزيائية (الدفعة 4).');
+        state.meta.updatedAt = now;
+        PW.EventBus.emit('project:changed', { project: hp });
         PW.EventBus.emit('state:changed', { action: actionType });
         break;
       }
@@ -383,6 +419,12 @@
 
       case 'STATE_REPLACE': {
         state = deepMergeSafe(createDefaultState(), payload.state);
+        // ضمان وجود كائن hardware كامل في كل المشاريع المحمّلة
+        var prjs = state.projects.activeProjects || [];
+        for (var pIdx = 0; pIdx < prjs.length; pIdx++) {
+          prjs[pIdx].design = deepMergeSafe(createDefaultDesign(), prjs[pIdx].design || {});
+          prjs[pIdx].hardware = deepMergeSafe(createDefaultHardware(), prjs[pIdx].hardware || {});
+        }
         state.clock.speed = 0;
         PW.EventBus.emit('state:loaded', { state: state });
         PW.EventBus.emit('state:changed', { action: actionType });
@@ -406,6 +448,7 @@
     createDefaultState: createDefaultState,
     createDefaultSettings: createDefaultSettings,
     createDefaultDesign: createDefaultDesign,
+    createDefaultHardware: createDefaultHardware,
     deepClone: deepClone,
     deepMergeSafe: deepMergeSafe,
     getState: function () { return state; },

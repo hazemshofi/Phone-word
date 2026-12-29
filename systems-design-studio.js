@@ -1,6 +1,5 @@
 /* =========================================================
-   منطق استوديو التصميم الصناعي (Batch 2)
-   يربط قرارات التصميم بحسابات الفيزياء الحية في runtime
+   منطق استوديو التصميم الصناعي (Batch 3 Synced)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -18,7 +17,7 @@
   function getLiveMetrics(project) {
     if (!project) return null;
     var specialtyId = PW.State.getState().company.specialtyId;
-    var metrics = PW.Physics.evaluateChassis(project.design, specialtyId);
+    var metrics = PW.Physics.evaluateFullPhone(project.design, project.hardware, specialtyId);
     PW.State.getRuntime().livePhysicsCache[project.id] = metrics;
     return metrics;
   }
@@ -31,17 +30,17 @@
         cameraIsland: 'vertical_pill', bezelProfile: 'ultra_slim'
       },
       flagship: {
-        lengthMm: 163.0, widthMm: 76.5, thicknessMm: 8.5,
+        lengthMm: 163.0, widthMm: 76.5, thicknessMm: 8.6,
         edgeProfile: 'flat', frameMaterial: 'titanium', backMaterial: 'glass_matte',
         cameraIsland: 'center_circle', bezelProfile: 'ultra_slim'
       },
       gaming: {
-        lengthMm: 169.0, widthMm: 78.0, thicknessMm: 9.6,
+        lengthMm: 169.0, widthMm: 78.0, thicknessMm: 9.8,
         edgeProfile: 'flat', frameMaterial: 'aluminum', backMaterial: 'aluminum_back',
         cameraIsland: 'visor_bar', bezelProfile: 'slim'
       },
       budget: {
-        lengthMm: 164.0, widthMm: 76.0, thicknessMm: 8.4,
+        lengthMm: 164.0, widthMm: 76.0, thicknessMm: 8.6,
         edgeProfile: 'micro_curve', frameMaterial: 'plastic', backMaterial: 'plastic',
         cameraIsland: 'vertical_pill', bezelProfile: 'standard'
       }

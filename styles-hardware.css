@@ -1,0 +1,207 @@
+/* =========================================================
+   قسم مهندس العتاد وميزانية الحجم الداخلي (Batch 3)
+   ========================================================= */
+
+.workspace-role-bar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 6px;
+}
+
+.role-switch-btn {
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.role-switch-btn.active {
+  background: var(--accent);
+  color: #031525;
+  border-color: var(--accent);
+}
+
+.view-angle-tabs.cols-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* ---------- Stacked Internal Volume Budget Bar ---------- */
+.volume-budget-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.volume-budget-box.overflow {
+  border-color: rgba(248, 113, 113, 0.7);
+  background: var(--danger-soft);
+}
+
+.vol-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.vol-nums {
+  direction: ltr;
+  font-family: monospace;
+  font-size: 0.82rem;
+}
+
+.vol-stacked-track {
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+  display: flex;
+}
+
+.vol-seg {
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.vol-seg.board { background: #64748b; }
+.vol-seg.soc { background: #818cf8; }
+.vol-seg.cam { background: #f472b6; }
+.vol-seg.cool { background: #38bdf8; }
+.vol-seg.bat { background: #34d399; }
+.vol-seg.extra { background: #fbbf24; }
+.vol-seg.over { background: #ef4444; }
+
+.vol-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+}
+
+.vol-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vol-dot i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ---------- Hardware Component Cards ---------- */
+.hw-card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .hw-card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.hw-card {
+  text-align: right;
+  padding: 10px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 2px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hw-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.hw-card.blocked {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.hw-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.hw-name {
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.hw-supplier {
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.hw-specs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.hw-chip {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  direction: ltr;
+}
+
+.hw-desc {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+}
+
+.bom-summary-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.bom-total-val {
+  color: var(--success);
+  font-size: 1rem;
+  font-weight: 800;
+  direction: ltr;
+}
