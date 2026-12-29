@@ -1,0 +1,200 @@
+/* =========================================================
+   واجهة مختبر البحث والتطوير R&D وشجرة التقنيات وبراءات الاختراع (Batch 12B)
+   ========================================================= */
+
+/* ترقية شريط التبويبات الفرعية داخل السوق لدعم 3 تبويبات بسلاسة على الجوال */
+.market-subtabs.cols-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.market-subtabs.cols-3 .market-subtab-btn {
+  padding: 9px 4px;
+  font-size: 0.76rem;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+}
+
+@media (min-width: 540px) {
+  .market-subtabs.cols-3 .market-subtab-btn {
+    flex-direction: row;
+    font-size: 0.84rem;
+    padding: 10px 8px;
+    gap: 6px;
+  }
+}
+
+/* بطاقة البحث النشط */
+.rd-active-card {
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg-card));
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rd-active-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* شبكة مستويات ميزانية المختبر */
+.rd-budget-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .rd-budget-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.rd-budget-card {
+  background: var(--bg-surface);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 11px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rd-budget-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* محفظة براءات الاختراع */
+.rd-patents-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 600px) {
+  .rd-patents-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.rd-patent-card {
+  background: var(--success-soft);
+  border: 1px solid rgba(52, 211, 153, 0.36);
+  border-right: 3px solid var(--success);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* شجرة التقنيات الأربعة */
+.rd-branch-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rd-branch-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-right: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.rd-tech-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+@media (min-width: 680px) {
+  .rd-tech-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.rd-tech-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: var(--shadow-card);
+}
+
+.rd-tech-card.unlocked {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: linear-gradient(180deg, var(--success-soft), var(--bg-card) 42%);
+}
+
+.rd-tech-card.researching {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.rd-tech-card.locked {
+  opacity: 0.72;
+}
+
+.rd-tech-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rd-tech-title {
+  font-weight: 800;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.rd-effect-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.45;
+}
+
+.rd-cost-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+/* توسعة شبكة الحرق الأسبوعي في تبويب المالية لإظهار R&D والبراءات */
+.burn-breakdown-grid.cols-fin {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .burn-breakdown-grid.cols-fin {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}

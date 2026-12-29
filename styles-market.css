@@ -1,0 +1,280 @@
+/* =========================================================
+   واجهة السوق وإطلاق الهواتف والمراجعات والأزمات والتسويق (Batch 10B)
+   ========================================================= */
+
+.ready-launch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ready-launch-card {
+  background: var(--success-soft);
+  border: 1px solid rgba(52, 211, 153, 0.36);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Urgent Crisis Alert Banner (Batch 10B) ---------- */
+.crisis-banner {
+  background: var(--danger-soft);
+  border: 2px solid var(--danger);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  animation: crisisPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes crisisPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(248, 113, 113, 0); }
+}
+
+.crisis-banner-title {
+  font-weight: 900;
+  font-size: 0.96rem;
+  color: var(--danger);
+}
+
+.crisis-banner-sub {
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.crisis-choice-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.crisis-choice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.crisis-impact-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.market-phone-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.market-phone-card.has-crisis {
+  border-color: var(--danger);
+}
+
+.market-phone-card.retired {
+  opacity: 0.78;
+}
+
+.market-phone-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.market-phone-thumb {
+  width: 58px;
+  height: 70px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.market-phone-thumb svg {
+  height: 62px;
+  width: auto;
+}
+
+.review-score-pill {
+  min-width: 54px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  line-height: 1.1;
+  border: 2px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.review-score-pill small {
+  font-size: 0.62rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.review-score-pill.good { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+.review-score-pill.warn { background: var(--warning-soft); color: var(--warning); border-color: var(--warning); }
+.review-score-pill.bad  { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+
+.market-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .market-kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.sparkline-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.sparkline-svg {
+  width: 100%;
+  height: 54px;
+  display: block;
+}
+
+.seg-bars {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+@media (min-width: 560px) {
+  .seg-bars {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.seg-pill {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.72rem;
+}
+
+.seg-pill.top {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.seg-pill.ad-boosted {
+  border-color: var(--success);
+}
+
+.market-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.inline-price-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 3px 6px;
+}
+
+.inline-price-input {
+  width: 72px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-weight: 800;
+  font-size: 0.85rem;
+  direction: ltr;
+  text-align: center;
+}
+
+/* ---------- Reviews, Launch & Ad Modals ---------- */
+.review-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.review-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.review-quote {
+  font-size: 0.83rem;
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+
+.launch-summary-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.launch-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.84rem;
+  gap: 8px;
+}
+
+.launch-section-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin: 4px 0 6px 0;
+}

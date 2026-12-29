@@ -1,5 +1,5 @@
 /* =========================================================
-   نظام الحفظ القابل للترقية (Save Manager - v1 -> v2 -> v3)
+   نظام الحفظ القابل للترقية (Save Manager — Migration v1 -> v12)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -14,60 +14,47 @@
   ];
 
   var memoryStore = Object.create(null);
-
-  function storageGet(key) {
-    try { return window.localStorage.getItem(key); }
-    catch (e) { return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null; }
-  }
-
-  function storageSet(key, val) {
-    try { window.localStorage.setItem(key, val); return true; }
-    catch (e) { memoryStore[key] = val; return false; }
-  }
-
-  function storageRemove(key) {
-    try { window.localStorage.removeItem(key); }
-    catch (e) { delete memoryStore[key]; }
-  }
+  function storageGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return Object.prototype.hasOwnProperty.call(memoryStore, k) ? memoryStore[k] : null; } }
+  function storageSet(k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { memoryStore[k] = v; return false; } }
+  function storageRemove(k) { try { window.localStorage.removeItem(k); } catch (e) { delete memoryStore[k]; } }
 
   var MIGRATIONS = {
-    1: function (data) {
-      if (!data.projects) {
-        data.projects = { activeProjects: [], selectedProjectId: null, maxConcurrent: 3 };
-      } else {
-        if (data.projects.selectedProjectId === undefined) data.projects.selectedProjectId = null;
-        if (!data.projects.maxConcurrent || data.projects.maxConcurrent < 3) data.projects.maxConcurrent = 3;
-      }
-      data.meta.schemaVersion = 2;
-      return data;
+    1: function (d) { if (!d.projects) d.projects = { activeProjects: [], selectedProjectId: null, maxConcurrent: 3 }; d.meta.schemaVersion = 2; return d; },
+    2: function (d) { d.meta.schemaVersion = 3; return d; },
+    3: function (d) { d.meta.schemaVersion = 4; return d; },
+    4: function (d) { if (!d.catalog) d.catalog = { releasedPhones: [] }; d.meta.schemaVersion = 5; return d; },
+    5: function (d) { d.meta.schemaVersion = 6; return d; },
+    6: function (d) { d.meta.schemaVersion = 7; return d; },
+    7: function (d) { if (!d.finance) d.finance = { loans: [] }; if (!Array.isArray(d.finance.loans)) d.finance.loans = []; d.meta.schemaVersion = 8; return d; },
+    8: function (d) { if (d.company && !Array.isArray(d.company.designLanguages)) d.company.designLanguages = []; d.meta.schemaVersion = 9; return d; },
+    9: function (d) { if (!d.market) d.market = {}; if (!Array.isArray(d.market.activeCrises)) d.market.activeCrises = []; if (!Array.isArray(d.market.resolvedCrises)) d.market.resolvedCrises = []; d.meta.schemaVersion = 10; return d; },
+    10: function (d) {
+      if (!d.supplyChain) d.supplyChain = {};
+      if (!d.supplyChain.reputationBySupplier) d.supplyChain.reputationBySupplier = {};
+      if (!d.supplyChain.marketPriceIndex) d.supplyChain.marketPriceIndex = {};
+      if (!d.supplyChain.lastMeetingWeek) d.supplyChain.lastMeetingWeek = {};
+      if (!Array.isArray(d.supplyChain.activeContracts)) d.supplyChain.activeContracts = [];
+      d.meta.schemaVersion = 11;
+      return d;
     },
-    2: function (data) {
-      var list = (data.projects && data.projects.activeProjects) || [];
-      for (var i = 0; i < list.length; i++) {
-        list[i].hardware = PW.State.deepMergeSafe(PW.State.createDefaultHardware(), list[i].hardware || {});
-        if (list[i].stage === 'design_ready') {
-          list[i].stage = 'hardware';
-        }
-      }
-      data.meta.schemaVersion = 3;
-      return data;
+    11: function (d) {
+      if (!d.rd) d.rd = {};
+      if (typeof d.rd.researchPoints !== 'number' || d.rd.researchPoints < 25) d.rd.researchPoints = 25;
+      if (!d.rd.budgetTierId) d.rd.budgetTierId = 'minimal';
+      if (!Array.isArray(d.rd.unlockedTechIds)) d.rd.unlockedTechIds = [];
+      if (!Array.isArray(d.rd.patents)) d.rd.patents = [];
+      if (d.rd.activeResearch === undefined) d.rd.activeResearch = null;
+      d.meta.schemaVersion = 12;
+      return d;
     }
   };
 
   function validateSave(data) {
     if (!data || typeof data !== 'object') return { ok: false, reason: 'الملف لا يحتوي على بيانات JSON صالحة.' };
-    if (!data.meta || typeof data.meta.schemaVersion !== 'number' || data.meta.schemaVersion < 1) {
-      return { ok: false, reason: 'رقم إصدار الحفظ (schemaVersion) غير موجود أو تالف.' };
-    }
-    if (!data.clock || typeof data.clock.year !== 'number' || isNaN(data.clock.year)) {
-      return { ok: false, reason: 'بيانات الزمن غير صالحة.' };
-    }
-    if (!data.finance || typeof data.finance.cash !== 'number' || isNaN(data.finance.cash)) {
-      return { ok: false, reason: 'بيانات السيولة المالية تحتوي على قيم غير صالحة.' };
-    }
-    if (!data.company || typeof data.company !== 'object') {
-      return { ok: false, reason: 'بيانات الشركة غير مكتملة.' };
-    }
+    if (!data.meta || typeof data.meta.schemaVersion !== 'number' || data.meta.schemaVersion < 1) return { ok: false, reason: 'رقم إصدار الحفظ غير صالح.' };
+    if (!data.clock || typeof data.clock.year !== 'number' || isNaN(data.clock.year)) return { ok: false, reason: 'بيانات الزمن غير صالحة.' };
+    if (!data.finance || typeof data.finance.cash !== 'number' || isNaN(data.finance.cash)) return { ok: false, reason: 'بيانات السيولة غير صالحة.' };
+    if (!data.company || typeof data.company !== 'object') return { ok: false, reason: 'بيانات الشركة غير مكتملة.' };
     return { ok: true };
   }
 
@@ -75,18 +62,14 @@
     var data = PW.State.deepClone(rawData);
     var currentTarget = PW.State.SCHEMA_VERSION;
     var ver = data.meta.schemaVersion;
-
     if (ver < currentTarget) {
       storageSet(PREFIX + 'backup_v' + ver, JSON.stringify(rawData));
       while (ver < currentTarget) {
-        if (typeof MIGRATIONS[ver] === 'function') {
-          data = MIGRATIONS[ver](data);
-        }
+        if (typeof MIGRATIONS[ver] === 'function') data = MIGRATIONS[ver](data);
         ver += 1;
         data.meta.schemaVersion = ver;
       }
     }
-
     var safeState = PW.State.deepMergeSafe(PW.State.createDefaultState(), data);
     safeState.meta.schemaVersion = currentTarget;
     safeState.meta.batchBuilt = PW.State.BATCH_BUILT;
@@ -99,7 +82,6 @@
     var copy = PW.State.deepClone(state);
     copy.meta.updatedAt = new Date().toISOString();
     copy.clock.speed = 0;
-
     var payload = JSON.stringify(copy);
     storageSet(PREFIX + 'save_' + slotId, payload);
     PW.EventBus.emit('save:written', { slotId: slotId, bytes: payload.length });
@@ -116,30 +98,22 @@
       var migrated = migrateIfNeeded(parsed);
       PW.State.dispatch('STATE_REPLACE', { state: migrated });
       return { ok: true, state: migrated };
-    } catch (e) {
-      return { ok: false, reason: 'تعذّر قراءة ملف الحفظ (صيغة تالفة).' };
-    }
+    } catch (e) { return { ok: false, reason: 'تعذّر قراءة ملف الحفظ.' }; }
   }
 
-  function deleteSlot(slotId) {
-    storageRemove(PREFIX + 'save_' + slotId);
-    PW.EventBus.emit('save:deleted', { slotId: slotId });
-  }
+  function deleteSlot(slotId) { storageRemove(PREFIX + 'save_' + slotId); PW.EventBus.emit('save:deleted', { slotId: slotId }); }
 
   function listSlots() {
     var result = [];
     for (var i = 0; i < SLOTS.length; i++) {
       var s = SLOTS[i];
       var raw = storageGet(PREFIX + 'save_' + s.id);
-      if (!raw) {
-        result.push({ id: s.id, label: s.label, empty: true });
-      } else {
+      if (!raw) result.push({ id: s.id, label: s.label, empty: true });
+      else {
         try {
           var parsed = JSON.parse(raw);
           result.push({
-            id: s.id,
-            label: s.label,
-            empty: false,
+            id: s.id, label: s.label, empty: false,
             companyName: (parsed.company && parsed.company.name) || 'شركة بدون اسم',
             cash: (parsed.finance && parsed.finance.cash) || 0,
             year: (parsed.clock && parsed.clock.year) || 2026,
@@ -149,9 +123,7 @@
             schemaVersion: (parsed.meta && parsed.meta.schemaVersion) || 1,
             sizeKB: (raw.length / 1024).toFixed(1)
           });
-        } catch (e) {
-          result.push({ id: s.id, label: s.label, empty: true, corrupted: true });
-        }
+        } catch (e) { result.push({ id: s.id, label: s.label, empty: true, corrupted: true }); }
       }
     }
     return result;
@@ -159,23 +131,14 @@
 
   function getMostRecentSlotId() {
     var slots = listSlots();
-    var bestId = null;
-    var bestTime = '';
-    for (var i = 0; i < slots.length; i++) {
-      if (!slots[i].empty && slots[i].updatedAt >= bestTime) {
-        bestTime = slots[i].updatedAt;
-        bestId = slots[i].id;
-      }
-    }
+    var bestId = null, bestTime = '';
+    for (var i = 0; i < slots.length; i++) if (!slots[i].empty && slots[i].updatedAt >= bestTime) { bestTime = slots[i].updatedAt; bestId = slots[i].id; }
     return bestId;
   }
 
   function getStorageUsageKB() {
     var totalBytes = 0;
-    for (var i = 0; i < SLOTS.length; i++) {
-      var raw = storageGet(PREFIX + 'save_' + SLOTS[i].id);
-      if (raw) totalBytes += raw.length;
-    }
+    for (var i = 0; i < SLOTS.length; i++) { var raw = storageGet(PREFIX + 'save_' + SLOTS[i].id); if (raw) totalBytes += raw.length; }
     var setRaw = storageGet(SETTINGS_KEY);
     if (setRaw) totalBytes += setRaw.length;
     return (totalBytes / 1024).toFixed(1);
@@ -197,35 +160,20 @@
       PW.State.dispatch('STATE_REPLACE', { state: migrated });
       saveToSlot('autosave');
       return { ok: true };
-    } catch (e) {
-      return { ok: false, reason: 'النص المُدخل ليس بصيغة JSON صحيحة.' };
-    }
+    } catch (e) { return { ok: false, reason: 'النص المُدخل ليس بصيغة JSON صحيحة.' }; }
   }
 
-  function saveSettings() {
-    storageSet(SETTINGS_KEY, JSON.stringify(PW.State.getSettings()));
-  }
-
+  function saveSettings() { storageSet(SETTINGS_KEY, JSON.stringify(PW.State.getSettings())); }
   function loadSettings() {
     var raw = storageGet(SETTINGS_KEY);
     if (!raw) return;
-    try {
-      var parsed = JSON.parse(raw);
-      PW.State.dispatch('SETTINGS_UPDATE', parsed);
-    } catch (e) {}
+    try { PW.State.dispatch('SETTINGS_UPDATE', JSON.parse(raw)); } catch (e) {}
   }
 
   PW.SaveManager = {
-    SLOTS: SLOTS,
-    saveToSlot: saveToSlot,
-    loadFromSlot: loadFromSlot,
-    deleteSlot: deleteSlot,
-    listSlots: listSlots,
-    getMostRecentSlotId: getMostRecentSlotId,
-    getStorageUsageKB: getStorageUsageKB,
-    exportCurrentJSON: exportCurrentJSON,
-    importFromJSONString: importFromJSONString,
-    saveSettings: saveSettings,
-    loadSettings: loadSettings
+    SLOTS: SLOTS, saveToSlot: saveToSlot, loadFromSlot: loadFromSlot, deleteSlot: deleteSlot,
+    listSlots: listSlots, getMostRecentSlotId: getMostRecentSlotId, getStorageUsageKB: getStorageUsageKB,
+    exportCurrentJSON: exportCurrentJSON, importFromJSONString: importFromJSONString,
+    saveSettings: saveSettings, loadSettings: loadSettings
   };
 })(window.PW = window.PW || {});

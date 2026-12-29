@@ -1,0 +1,99 @@
+/* =========================================================
+   واجهة النظام المالي والبنك والقروض (Batch 8B)
+   ========================================================= */
+
+.fin-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.valuation-banner {
+  background: linear-gradient(135deg, var(--bg-card), var(--bg-surface));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.valuation-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.valuation-amount {
+  font-size: 1.45rem;
+  font-weight: 900;
+  direction: ltr;
+  color: var(--accent);
+}
+
+.burn-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.loan-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 620px) {
+  .loan-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.loan-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.loan-card.active-loan {
+  border-color: rgba(251, 191, 36, 0.38);
+  border-right: 3px solid var(--warning);
+}
+
+.loan-card.locked {
+  opacity: 0.68;
+}
+
+.loan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.loan-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.pnl-chart-box {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 8px 6px 8px;
+  margin-bottom: 10px;
+}
+
+.pnl-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}

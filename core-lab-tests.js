@@ -1,21 +1,13 @@
 /* =========================================================
-   محرك مختبر الاختبارات الفيزيائية وكاشف الوسوم (Batch 4A)
-   4 اختبارات واقعية + صائد الوسوم الفيزيائية + شهادة الجاهزية للدفعة 5
+   محرك مختبر الاختبارات الفيزيائية والبرمجية والصوتية (Batch 7A)
+   6 اختبارات متكاملة + رادار الوسوم الشامل
    ========================================================= */
 (function (PW) {
   'use strict';
 
-  function clamp(val, min, max) {
-    return Math.max(min, Math.min(max, val));
-  }
+  function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+  function round1(n) { return Math.round(n * 10) / 10; }
 
-  function round1(n) {
-    return Math.round(n * 10) / 10;
-  }
-
-  /* ---------------------------------------------------------
-     1. اختبار الضغط الحراري وعدم التشتيت (محاكاة 45 دقيقة ألعاب)
-     --------------------------------------------------------- */
   function runThermalTest(project, metrics) {
     var hw = PW.Physics.normalizeHardware(project.hardware);
     var soc = PW.Components.getSoC(hw.socId);
@@ -25,16 +17,12 @@
 
     var matThermalK = frame.thermalK * 0.45 + back.thermalK * 0.55;
     var minutes = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45];
-    var socTemps = [];
-    var skinTemps = [];
-    var perfCurve = [];
+    var socTemps = [], skinTemps = [], perfCurve = [];
 
     var ambientC = 25.0;
     var targetSocC = metrics.socPeakTempC;
     var targetSkinC = metrics.skinTempC;
     var finalStab = metrics.stabilityPct;
-
-    // سرعة صعود الحرارة: البلاستيك يحبس الحرارة داخل الشريحة أسرع
     var heatRate = 0.085 + (1 - matThermalK) * 0.04;
 
     for (var i = 0; i < minutes.length; i++) {
@@ -44,13 +32,11 @@
       var skinDelay = 1 - Math.exp(-(0.055 + matThermalK * 0.045) * m);
       var skinC = ambientC + 4 + (targetSkinC - (ambientC + 4)) * skinDelay;
 
-      // الاختناق الحراري يبدأ بوضوح عندما تتجاوز الشريحة 72 درجة مئوية
       var perf = 100;
       if (socC > 70) {
         var throttleFactor = clamp((socC - 70) / Math.max(8, targetSocC - 68), 0, 1);
         perf = 100 - (100 - finalStab) * throttleFactor;
       }
-
       socTemps.push(round1(socC));
       skinTemps.push(round1(skinC));
       perfCurve.push(Math.round(clamp(perf, 40, 100)));
@@ -58,89 +44,63 @@
 
     var verdict = 'pass';
     var verdictLabel = 'ثبات حراري ممتاز';
-    var diagnosis = 'نظام التبريد «' + cooling.name + '» مع خامة «' + back.name + '» ينجح في تشتيت ' + metrics.qDissW + 'W مقابل توليد ' + metrics.qGenW + 'W.';
+    var diagnosis = 'نظام التبريد «' + cooling.name + '» مع خامة «' + back.name + '» يشتّت ' + metrics.qDissW + 'W مقابل توليد ' + metrics.qGenW + 'W.';
 
     if (finalStab < 72 || targetSocC >= 86) {
       verdict = 'fail';
       verdictLabel = 'اختناق حراري حاد (فرن)';
-      diagnosis = 'المعالج «' + soc.name + '» يولّد حرارة ' + metrics.qGenW + 'W تفوق قدرة التشتيت (' + metrics.qDissW + 'W)؛ يهبط الأداء إلى ' + finalStab + '% خلال 15 دقيقة لعب.';
+      diagnosis = 'المعالج «' + soc.name + '» يولّد ' + metrics.qGenW + 'W تفوق قدرة التشتيت (' + metrics.qDissW + 'W)؛ يهبط الأداء إلى ' + finalStab + '% خلال 15 دقيقة.';
     } else if (finalStab < 86 || targetSkinC >= 45.5) {
       verdict = 'warn';
       verdictLabel = 'دفء ملحوظ واختناق طفيف';
-      diagnosis = 'الهاتف يحافظ على ' + finalStab + '% من أدائه، لكن حرارة الظهر تصل إلى ' + targetSkinC + '°C؛ ترقية التبريد أو توسيع الهيكل ستحسّن الاستقرار.';
+      diagnosis = 'يحافظ الهاتف على ' + finalStab + '% من أدائه لكن حرارة الظهر تصل إلى ' + targetSkinC + '°C.';
     }
 
-    // شرح الظاهرة الفيزيائية للخامة (معدن مقابل بلاستيك)
-    var materialInsight = '';
-    if (back.id === 'aluminum_back') {
-      materialInsight = 'الظهر المعدني يطرد الحرارة للخارج بكفاءة عالية فيحمي المعالج، لكنه يُشعر اليد بدفء أسرع (' + targetSkinC + '°C).';
-    } else if (back.id === 'plastic' || back.id === 'vegan_leather') {
-      materialInsight = 'خامة «' + back.name + '» عازلة للحرارة؛ يبدو الظهر أبرد باليد لكن الحرارة تنحبس داخل المعالج (' + targetSocC + '°C).';
-    } else {
-      materialInsight = 'توازن جيد بين حرارة الشريحة (' + targetSocC + '°C) وحرارة الظهر الملامس لليد (' + targetSkinC + '°C).';
-    }
+    var materialInsight = back.id === 'aluminum_back'
+      ? 'الظهر المعدني يطرد الحرارة للخارج بكفاءة فيحمي المعالج، لكنه يُشعر اليد بدفء أسرع (' + targetSkinC + '°C).'
+      : ((back.id === 'plastic' || back.id === 'vegan_leather')
+          ? 'خامة «' + back.name + '» عازلة للحرارة؛ يبدو الظهر أبرد باليد لكن الحرارة تنحبس داخل المعالج (' + targetSocC + '°C).'
+          : 'توازن جيد بين حرارة الشريحة (' + targetSocC + '°C) وحرارة الظهر الملامس لليد (' + targetSkinC + '°C).');
 
     return {
-      minutes: minutes,
-      socTemps: socTemps,
-      skinTemps: skinTemps,
-      perfCurve: perfCurve,
-      peakSocC: targetSocC,
-      peakSkinC: targetSkinC,
-      finalStabilityPct: finalStab,
-      qGenW: metrics.qGenW,
-      qDissW: metrics.qDissW,
-      verdict: verdict,
-      verdictLabel: verdictLabel,
-      diagnosis: diagnosis,
-      materialInsight: materialInsight
+      minutes: minutes, socTemps: socTemps, skinTemps: skinTemps, perfCurve: perfCurve,
+      peakSocC: targetSocC, peakSkinC: targetSkinC, finalStabilityPct: finalStab,
+      qGenW: metrics.qGenW, qDissW: metrics.qDissW,
+      verdict: verdict, verdictLabel: verdictLabel, diagnosis: diagnosis, materialInsight: materialInsight
     };
   }
 
-  /* ---------------------------------------------------------
-     2. اختبار الانحناء والمتانة الهيكلية (Bend Test)
-     --------------------------------------------------------- */
   function runBendTest(project, metrics) {
     var d = project.design;
     var frame = PW.DesignParts.getFrameMat(d.frameMaterial);
     var rig = metrics.rigidityScore;
-
-    // القوة القصوى بالنيوتن (المعيار الآمن في اختبارات الانحناء ~340N)
     var maxForceN = Math.round(160 + rig * 5.2);
     var flexMm = round1(clamp(9.2 - rig * 0.082, 0.7, 8.5));
 
     var verdict = 'pass';
     var verdictLabel = 'صلابة هيكلية ممتازة';
-    var advice = 'اجتاز الهاتف ضغطاً حتى ' + maxForceN + ' نيوتن بمرونة آمنة (' + flexMm + ' مم) دون أي تشقق.';
+    var advice = 'اجتاز الهاتف ضغطاً حتى ' + maxForceN + ' نيوتن بمرونة آمنة (' + flexMm + ' مم).';
 
     if (rig < 52) {
       verdict = 'fail';
       verdictLabel = 'انكسار فوري في اختبار الانحناء!';
-      advice = 'تحذير BEND_SNAP: سمك ' + d.thicknessMm.toFixed(1) + ' مم مع إطار «' + frame.name + '» ينكسر عند ' + maxForceN + 'N! زد السمك بمقدار 0.6 مم أو انتقل لإطار ألمنيوم/تيتانيوم.';
+      advice = 'تحذير BEND_SNAP: سمك ' + d.thicknessMm.toFixed(1) + ' مم مع إطار «' + frame.name + '» ينكسر عند ' + maxForceN + 'N!';
     } else if (rig < 68) {
       verdict = 'warn';
       verdictLabel = 'انثناء ملحوظ (على الحافة)';
-      advice = 'صمد الهاتف بصعوبة عند ' + maxForceN + 'N مع انثناء ' + flexMm + ' مم؛ زيادة السمك قليلاً ستجعله أكثر أماناً في المراجعات.';
+      advice = 'صمد بصعوبة عند ' + maxForceN + 'N مع انثناء ' + flexMm + ' مم؛ زيادة السمك قليلاً ستجعله أكثر أماناً.';
     } else if (rig >= 90) {
       verdictLabel = 'متانة دبابة (Tank Build)';
-      advice = 'صلابة خارقة (' + maxForceN + 'N)! سيحصد الهاتف إشادة واسعة في قنوات التفكيك والمتانة.';
+      advice = 'صلابة خارقة (' + maxForceN + 'N)! سيحصد الهاتف إشادة واسعة في قنوات التفكيك.';
     }
 
     return {
-      rigidityScore: rig,
-      maxForceN: maxForceN,
-      flexMm: flexMm,
-      frameName: frame.name,
-      thicknessMm: d.thicknessMm,
-      verdict: verdict,
-      verdictLabel: verdictLabel,
-      advice: advice
+      rigidityScore: rig, maxForceN: maxForceN, flexMm: flexMm,
+      frameName: frame.name, thicknessMm: d.thicknessMm,
+      verdict: verdict, verdictLabel: verdictLabel, advice: advice
     };
   }
 
-  /* ---------------------------------------------------------
-     3. اختبار البطارية وساعات التشغيل والشحن (Endurance Lab)
-     --------------------------------------------------------- */
   function runBatteryTest(project, metrics) {
     var hw = PW.Physics.normalizeHardware(project.hardware);
     var chem = PW.Components.getBatteryChem(hw.batteryChemId);
@@ -150,50 +110,33 @@
     var sotDaily = metrics.sotDailyHours;
     var sotVideo = round1(sotDaily * 1.24);
     var sotGaming = metrics.sotGamingHours;
-
     var charge50Min = Math.max(8, Math.round(metrics.chargeFullMinutes * 0.36));
     var charge100Min = metrics.chargeFullMinutes;
     var chargeTempC = round1(33.5 + chg.heatPenalty * 0.72 + (metrics.thermalConductScore < 45 ? 2.5 : 0));
 
     var verdict = 'pass';
     var verdictLabel = 'عمر بطارية متفوق';
-    var note = 'بطارية ' + hw.batteryMah + 'mAh بكيمياء «' + chem.name + '» تمنح ' + sotDaily + ' ساعة شاشة يومياً وشحناً كاملاً خلال ' + charge100Min + ' دقيقة.';
+    var note = 'بطارية ' + hw.batteryMah + 'mAh بكيمياء «' + chem.name + '» تمنح ' + sotDaily + ' ساعة شاشة يومياً.';
 
     if (hw.wirelessCharging && !metrics.wirelessSupported) {
-      verdict = 'fail';
-      verdictLabel = 'فشل الشحن اللاسلكي (ظهر معدني)';
-      note = 'المعدن يحجب المجال المغناطيسي؛ أوقف الشحن اللاسلكي أو غيّر خامة الظهر للزجاج أو البلاستيك.';
+      verdict = 'fail'; verdictLabel = 'فشل الشحن اللاسلكي (ظهر معدني)';
+      note = 'المعدن يحجب المجال المغناطيسي؛ أوقف الشحن اللاسلكي أو غيّر خامة الظهر.';
     } else if (sotDaily < 5.8) {
-      verdict = 'fail';
-      verdictLabel = 'استنزاف بطارية سريع';
-      note = 'الهاتف يصمد ' + sotDaily + ' ساعة فقط بسبب استهلاك «' + disp.name + '» وصغر السعة؛ ارفع البطارية أو استخدم بطارية السيليكون-كربون.';
+      verdict = 'fail'; verdictLabel = 'استنزاف بطارية سريع';
+      note = 'الهاتف يصمد ' + sotDaily + ' ساعة فقط بسبب استهلاك «' + disp.name + '»؛ ارفع البطارية أو خفف واجهة النظام.';
     } else if (sotDaily < 7.2) {
-      verdict = 'warn';
-      verdictLabel = 'بطارية متوسطة (يوم واحد بصعوبة)';
+      verdict = 'warn'; verdictLabel = 'بطارية متوسطة (يوم واحد بصعوبة)';
       note = 'أداء مقبول (' + sotDaily + ' ساعة) لكن المستخدم الثقيل سيحتاج للشاحن قبل المساء.';
     }
 
     return {
-      batteryMah: hw.batteryMah,
-      chemName: chem.name,
-      chargingName: chg.name,
-      watts: chg.watts,
-      sotDaily: sotDaily,
-      sotVideo: sotVideo,
-      sotGaming: sotGaming,
-      charge50Min: charge50Min,
-      charge100Min: charge100Min,
-      chargeTempC: chargeTempC,
-      enduranceScore: metrics.enduranceScore,
-      verdict: verdict,
-      verdictLabel: verdictLabel,
-      note: note
+      batteryMah: hw.batteryMah, chemName: chem.name, chargingName: chg.name, watts: chg.watts,
+      sotDaily: sotDaily, sotVideo: sotVideo, sotGaming: sotGaming,
+      charge50Min: charge50Min, charge100Min: charge100Min, chargeTempC: chargeTempC,
+      enduranceScore: metrics.enduranceScore, verdict: verdict, verdictLabel: verdictLabel, note: note
     };
   }
 
-  /* ---------------------------------------------------------
-     4. اختبار التصوير والبصريات وتوازن الكاميرا (Optics Lab)
-     --------------------------------------------------------- */
   function runOpticsTest(project, metrics) {
     var hw = PW.Physics.normalizeHardware(project.hardware);
     var mainCam = PW.Components.getMainCamera(hw.mainCamId);
@@ -203,7 +146,8 @@
 
     var lightIntake = mainCam.sensorAreaMm2 / (mainCam.apertureF * mainCam.apertureF);
     var daylightScore = Math.round(clamp(metrics.cameraScore * 1.04, 24, 100));
-    var nightScore = Math.round(clamp((Math.log(1 + lightIntake) / Math.log(1 + 46)) * 78 + (mainCam.ois ? 14 : -8) + soc.ispScore * 0.14, 16, 100));
+    var nightBoost = metrics.camNightSoftwareBoost || 0;
+    var nightScore = Math.round(clamp((Math.log(1 + lightIntake) / Math.log(1 + 46)) * 74 + (mainCam.ois ? 12 : -8) + soc.ispScore * 0.12 + nightBoost * 0.72, 16, 100));
     var zoomScore = Math.round(clamp(32 + auxCam.bonusScore * 2.5 + (mainCam.mp >= 108 ? 10 : 0), 22, 100));
 
     var wobbleFree = (island.id === 'visor_bar' || metrics.bumpMm <= 1.2);
@@ -213,41 +157,95 @@
 
     var verdict = 'pass';
     var verdictLabel = 'بصريات قوية ومتوازنة';
-    var note = 'حساس «' + mainCam.name + '» مع معالج صور ISP (' + soc.ispScore + '/100) يحقق ' + nightScore + '/100 في الإضاءة الليلية.';
+    var note = 'حساس «' + mainCam.name + '» مع معالجة الصور (+' + nightBoost + ' ليلي) يحقق ' + nightScore + '/100 ليلاً.';
 
-    if (mainCam.marketingTrap) {
-      verdict = 'warn';
-      verdictLabel = 'فخ ميجابكسل (ضعف ليلي)';
-      note = 'رقم ' + mainCam.mp + 'MP يجذب المبتدئين لكن غياب OIS وصغر الحساس يخفض التصوير الليلي إلى ' + nightScore + '/100.';
+    if (metrics.softwareCameraRescue && nightScore >= 72) {
+      verdictLabel = 'إنقاذ برمجي مذهل للكاميرا!';
+      note = 'خوارزميات المعالجة الليلية أنقذت الحساس المتوسط ورفعت التصوير الليلي إلى ' + nightScore + '/100!';
+    } else if (mainCam.marketingTrap && nightBoost < 15) {
+      verdict = 'warn'; verdictLabel = 'فخ ميجابكسل (ضعف ليلي)';
+      note = 'رقم ' + mainCam.mp + 'MP يجذب المبتدئين لكن غياب OIS يخفض الليلي إلى ' + nightScore + '/100.';
     } else if (nightScore < 48) {
-      verdict = 'warn';
-      verdictLabel = 'تصوير ليلي متواضع';
-      note = 'استقبال الضوء محدود؛ مناسب للفئة الاقتصادية فقط ولن ينافس هواتف التصوير.';
+      verdict = 'warn'; verdictLabel = 'تصوير ليلي متواضع';
+      note = 'استقبال الضوء محدود؛ مناسب للفئة الاقتصادية فقط.';
     } else if (nightScore >= 85) {
       verdictLabel = 'ملك التصوير الليلي (Night King)';
     }
 
     return {
-      cameraScore: metrics.cameraScore,
-      daylightScore: daylightScore,
-      nightScore: nightScore,
-      zoomScore: zoomScore,
-      bumpMm: metrics.bumpMm,
-      ois: mainCam.ois,
-      mainCamName: mainCam.name,
-      auxCamName: auxCam.name,
-      wobbleFree: wobbleFree,
-      wobbleText: wobbleText,
-      marketingTrap: Boolean(mainCam.marketingTrap),
+      cameraScore: metrics.cameraScore, daylightScore: daylightScore, nightScore: nightScore, zoomScore: zoomScore,
+      bumpMm: metrics.bumpMm, ois: mainCam.ois, mainCamName: mainCam.name, auxCamName: auxCam.name,
+      wobbleFree: wobbleFree, wobbleText: wobbleText, marketingTrap: Boolean(mainCam.marketingTrap && nightBoost < 15),
+      verdict: verdict, verdictLabel: verdictLabel, note: note
+    };
+  }
+
+  function runSoftwareTest(project, metrics) {
+    var verdict = 'pass';
+    var verdictLabel = 'نظام سلس وخالٍ من الأعطال';
+    var note = 'واجهة «' + metrics.osName + '» تحقق سلاسة ' + metrics.uxScore + '/100 مع ' + metrics.freeRamGb + 'GB رام حرة ودعم ' + metrics.updateYears + ' سنوات.';
+
+    if (metrics.bugRiskPct >= 28) {
+      verdict = 'fail'; verdictLabel = 'أخطاء برمجية قاتلة (' + metrics.bugRiskPct + '%)';
+      note = 'التسرع في QA ترك أعطالاً خطيرة ستضرب المراجعات (أو ستضطر لإطلاق تحديث OTA عاجل بعد البيع)!';
+    } else if (metrics.freeRamGb < 2.2 || metrics.osProfileId === 'ad_heavy_ui') {
+      verdict = 'warn'; verdictLabel = metrics.osProfileId === 'ad_heavy_ui' ? 'إعلانات وتثقيل للواجهة' : 'ضغط على الذاكرة العشوائية';
+      note = metrics.osProfileId === 'ad_heavy_ui'
+        ? 'الإعلانات المدمجة توفّر التكلفة لكنها تنفّر المستخدمين وتخفض السلاسة إلى ' + metrics.uxScore + '/100.'
+        : 'الرام المتبقية للتطبيقات (' + metrics.freeRamGb + 'GB) ضيقة؛ رقّ الرام أو اختر واجهة أخف.';
+    }
+
+    return {
+      osName: metrics.osName, uxScore: metrics.uxScore, bugRiskPct: metrics.bugRiskPct,
+      freeRamGb: metrics.freeRamGb, ramFootprintGb: metrics.ramFootprintGb, updateYears: metrics.updateYears,
+      verdict: verdict, verdictLabel: verdictLabel, note: note
+    };
+  }
+
+  /* ---------------------------------------------------------
+     6. اختبار الصوتيات وحجرة الرنين والاهتزاز الخطي (NEW IN BATCH 7A)
+     --------------------------------------------------------- */
+  function runAudioHapticsTest(project, metrics) {
+    var au = PW.Physics.normalizeAudio(project.audio);
+    var sp = PW.AudioParts.getSpeaker(au.speakerId);
+    var ch = PW.AudioParts.getChamber(au.chamberId);
+    var hp = PW.AudioParts.getHaptic(au.hapticId);
+
+    var verdict = 'pass';
+    var verdictLabel = 'صوتيات واهتزاز متقنان';
+    var note = 'نظام «' + sp.name + '» مع «' + ch.name + '» يعطي علوّاً ' + metrics.loudnessDb + ' dB وعمق Bass ' + metrics.bassDepthScore + '/100، واستجابة اهتزاز ' + hp.responseMs + 'ms.';
+
+    if (metrics.audioScore < 45) {
+      verdict = 'fail';
+      verdictLabel = 'صوت حاد وضعيف (Tinny Audio)';
+      note = 'السماعة الأحادية أو حجرة الرنين المصغّرة تجعل الصوت باهتاً ومشوشاً عند العلو الكامل! وسّع حجرة الرنين أو انتقل للستيريو.';
+    } else if (hp.isCheapBuzzer && metrics.totalBomCost >= 220) {
+      verdict = 'warn';
+      verdictLabel = 'محرك اهتزاز رخيص لا يليق بالهاتف';
+      note = 'الصوت جيد (' + metrics.audioScore + '/100) لكن محرك ERM البطيء (' + hp.responseMs + 'ms) يفسد الإحساس اليومي.';
+    } else if (metrics.audioScore >= 86 && metrics.hapticsScore >= 88) {
+      verdictLabel = 'تجربة سينمائية ولمسية خارقة!';
+      note = 'مزيج مذهل من الصوت المحيطي (' + metrics.loudnessDb + ' dB) واهتزاز خطي فوري (' + hp.responseMs + 'ms) سيبهر المراجعين!';
+    }
+
+    return {
+      speakerName: sp.name,
+      chamberName: ch.name,
+      hapticName: hp.name,
+      audioScore: metrics.audioScore,
+      bassDepthScore: metrics.bassDepthScore,
+      loudnessDb: metrics.loudnessDb,
+      micScore: metrics.micScore,
+      hapticsScore: metrics.hapticsScore,
+      hapticResponseMs: hp.responseMs,
+      hasHeadphoneJack: au.headphoneJack,
+      hasAcousticaSeal: metrics.hasAcousticaSeal,
       verdict: verdict,
       verdictLabel: verdictLabel,
       note: note
     };
   }
 
-  /* ---------------------------------------------------------
-     5. رادار الوسوم الفيزيائية (تُغذّي مراجعي الدفعة 5 مباشرة)
-     --------------------------------------------------------- */
   function extractPhysicsTags(project, metrics, tests) {
     var hw = PW.Physics.normalizeHardware(project.hardware);
     var d = project.design;
@@ -258,157 +256,119 @@
 
     var tags = [];
 
-    // أ) تعارضات قاتلة تمنع الإطلاق
     for (var c = 0; c < metrics.conflicts.length; c++) {
-      tags.push({
-        code: metrics.conflicts[c].code,
-        type: 'blocker',
-        label: 'عائق إنتاج: ' + metrics.conflicts[c].code,
-        detail: metrics.conflicts[c].text
-      });
+      tags.push({ code: metrics.conflicts[c].code, type: 'blocker', label: 'عائق إنتاج: ' + metrics.conflicts[c].code, detail: metrics.conflicts[c].text });
     }
 
-    // ب) وسوم سلبية (عيوب سيكشفها المراجعون)
+    // وسوم سلبية
     if (tests.thermal.finalStabilityPct < 72) {
-      tags.push({
-        code: 'THROTTLE_OVEN',
-        type: 'negative',
-        label: 'فرن حراري (THROTTLE_OVEN)',
-        detail: 'اختناق حراري يخفض الأداء إلى ' + tests.thermal.finalStabilityPct + '%.'
-      });
+      tags.push({ code: 'THROTTLE_OVEN', type: 'negative', label: 'فرن حراري (THROTTLE_OVEN)', detail: 'اختناق حراري يخفض الأداء إلى ' + tests.thermal.finalStabilityPct + '%.' });
     }
     if (tests.bend.rigidityScore < 52) {
-      tags.push({
-        code: 'BEND_SNAP',
-        type: 'negative',
-        label: 'خطر انكسار (BEND_SNAP)',
-        detail: 'ينكسر الهاتف في اختبار الانحناء عند ' + tests.bend.maxForceN + 'N.'
-      });
+      tags.push({ code: 'BEND_SNAP', type: 'negative', label: 'خطر انكسار (BEND_SNAP)', detail: 'ينكسر الهاتف في اختبار الانحناء عند ' + tests.bend.maxForceN + 'N.' });
+    }
+    if (metrics.bugRiskPct >= 28) {
+      tags.push({ code: 'BUGGY_LAUNCH', type: 'negative', label: 'أخطاء برمجية (BUGGY_LAUNCH)', detail: 'نسبة الأعطال ' + metrics.bugRiskPct + '%؛ يحتاج QA أعلى أو تحديث OTA!' });
+    }
+    if (metrics.osProfileId === 'ad_heavy_ui') {
+      tags.push({ code: 'BLOATWARE_DRAG', type: 'negative', label: 'إعلانات وثقل نظام (BLOATWARE_DRAG)', detail: 'الواجهة الإعلانية تضعف السلاسة وتُغضب شريحة الفخامة.' });
+    }
+    if (metrics.freeRamGb < 2.2) {
+      tags.push({ code: 'RAM_CHOKE', type: 'negative', label: 'اختناق رام (RAM_CHOKE)', detail: 'يتبقى ' + metrics.freeRamGb + 'GB فقط للتطبيقات.' });
+    }
+    if (metrics.audioScore < 45) {
+      tags.push({ code: 'TINNY_AUDIO', type: 'negative', label: 'صوت باهت وحاد (TINNY_AUDIO)', detail: 'جودة السماعة وحجرة الرنين (' + metrics.audioScore + '/100) ضعيفة جداً.' });
+    }
+    if (metrics.isCheapBuzzer && metrics.totalBomCost >= 220) {
+      tags.push({ code: 'CHEAP_BUZZER', type: 'negative', label: 'اهتزاز رخيص (CHEAP_BUZZER)', detail: 'محرك ERM يقلل من هيبة الهاتف في الاستخدام اليومي.' });
     }
     if ((soc.tier === 'flagship' && disp.type === 'LCD') || (soc.tier === 'budget' && mainCam.id === 'solaris_1inch')) {
-      tags.push({
-        code: 'SPEC_MISMATCH',
-        type: 'negative',
-        label: 'توليفة غير متوازنة (SPEC_MISMATCH)',
-        detail: 'تفاوت حاد بين فئة المعالج وبقية القطع.'
-      });
+      tags.push({ code: 'SPEC_MISMATCH', type: 'negative', label: 'توليفة غير متوازنة (SPEC_MISMATCH)', detail: 'تفاوت حاد بين فئة المعالج وبقية القطع.' });
     }
     if (metrics.bumpMm >= 3.5 && island.id !== 'visor_bar') {
-      tags.push({
-        code: 'WOBBLE_BUMP',
-        type: 'negative',
-        label: 'بروز مهتز (WOBBLE_BUMP)',
-        detail: 'بروز الكاميرا +' + metrics.bumpMm + ' مم يسبب اهتزازاً وثقلاً علوياً.'
-      });
+      tags.push({ code: 'WOBBLE_BUMP', type: 'negative', label: 'بروز مهتز (WOBBLE_BUMP)', detail: 'بروز الكاميرا +' + metrics.bumpMm + ' مم يسبب اهتزازاً وثقلاً علوياً.' });
     }
     if (tests.battery.sotDaily < 5.8) {
-      tags.push({
-        code: 'BATTERY_DRAIN',
-        type: 'negative',
-        label: 'استنزاف سريع (BATTERY_DRAIN)',
-        detail: 'عمر الشاشة اليومي ' + tests.battery.sotDaily + ' ساعة فقط.'
-      });
+      tags.push({ code: 'BATTERY_DRAIN', type: 'negative', label: 'استنزاف سريع (BATTERY_DRAIN)', detail: 'عمر الشاشة اليومي ' + tests.battery.sotDaily + ' ساعة فقط.' });
     }
     if (tests.optics.marketingTrap) {
-      tags.push({
-        code: 'MP_TRAP',
-        type: 'negative',
-        label: 'فخ الميجابكسل (MP_TRAP)',
-        detail: 'ميجابكسل مرتفع على حساس متوسط بلا OIS.'
-      });
+      tags.push({ code: 'MP_TRAP', type: 'negative', label: 'فخ الميجابكسل (MP_TRAP)', detail: 'ميجابكسل مرتفع على حساس متوسط بلا OIS.' });
     }
     if (metrics.estTotalWeightG >= 235) {
-      tags.push({
-        code: 'HEAVY_BRICK',
-        type: 'negative',
-        label: 'وزن ثقيل (HEAVY_BRICK)',
-        detail: 'الوزن ' + metrics.estTotalWeightG + ' غرام يرهق اليد.'
-      });
+      tags.push({ code: 'HEAVY_BRICK', type: 'negative', label: 'وزن ثقيل (HEAVY_BRICK)', detail: 'الوزن ' + metrics.estTotalWeightG + ' غرام يرهق اليد.' });
     }
 
-    // ج) وسوم إيجابية (نقاط قوة تسويقية)
+    // وسوم إيجابية
     if (tests.thermal.finalStabilityPct >= 92 && (soc.tier === 'flagship' || soc.tier === 'upper_mid')) {
-      tags.push({
-        code: 'ICE_COOL',
-        type: 'positive',
-        label: 'ثبات جليدي (ICE_COOL)',
-        detail: 'أداء رائد بثبات ' + tests.thermal.finalStabilityPct + '% بلا اختناق!'
-      });
+      tags.push({ code: 'ICE_COOL', type: 'positive', label: 'ثبات جليدي (ICE_COOL)', detail: 'أداء رائد بثبات ' + tests.thermal.finalStabilityPct + '% بلا اختناق!' });
     }
     if (d.thicknessMm <= 8.2 && hw.batteryMah >= 5800) {
-      tags.push({
-        code: 'SLIM_BATTERY_MAGIC',
-        type: 'positive',
-        label: 'معجزة نحافة وبطارية (SLIM_BATTERY_MAGIC)',
-        detail: hw.batteryMah + 'mAh داخل هيكل بسُمك ' + d.thicknessMm.toFixed(1) + ' مم!'
-      });
+      tags.push({ code: 'SLIM_BATTERY_MAGIC', type: 'positive', label: 'معجزة نحافة وبطارية (SLIM_BATTERY_MAGIC)', detail: hw.batteryMah + 'mAh داخل هيكل بسُمك ' + d.thicknessMm.toFixed(1) + ' مم!' });
+    }
+    if (metrics.uxScore >= 88 && metrics.bugRiskPct <= 10) {
+      tags.push({ code: 'SILKY_OS', type: 'positive', label: 'نظام حريري (SILKY_OS)', detail: 'سلاسة ' + metrics.uxScore + '/100 وخلوّ شبه تام من الأخطاء.' });
+    }
+    if (metrics.audioScore >= 86 && metrics.bassDepthScore >= 78) {
+      tags.push({ code: 'CINEMA_SOUND', type: 'positive', label: 'صوت سينمائي (CINEMA_SOUND)', detail: 'ستيريو قوي (' + metrics.loudnessDb + ' dB) مع Bass عميق بفضل حجرة الرنين!' });
+    }
+    if (metrics.hapticsScore >= 90) {
+      tags.push({ code: 'TACTILE_BLISS', type: 'positive', label: 'اهتزاز خطي فائق (TACTILE_BLISS)', detail: 'استجابة فورية (' + metrics.hapticResponseMs + 'ms) ترفع متعة اللمس واللعب.' });
+    }
+    if (metrics.micScore >= 90) {
+      tags.push({ code: 'STUDIO_MICS', type: 'positive', label: 'ميكروفونات استوديو (STUDIO_MICS)', detail: 'تسجيل صوتي احترافي وعزل ضوضاء فائق لصنّاع المحتوى.' });
+    }
+    if (metrics.hasHeadphoneJack) {
+      tags.push({ code: 'HEADPHONE_JACK_HERO', type: 'positive', label: 'منفذ سماعات 3.5mm (HEADPHONE_JACK_HERO)', detail: 'ميزة محبوبة جداً لعشاق الألعاب والصوت السلكي بدون تأخير!' });
+    }
+    if (metrics.softwareCameraRescue && tests.optics.nightScore >= 72) {
+      tags.push({ code: 'SOFTWARE_RESCUE', type: 'positive', label: 'إنقاذ برمجي للكاميرا (SOFTWARE_RESCUE)', detail: 'خوارزميات السوفتوير رفعت حساساً متوسطاً إلى ' + tests.optics.nightScore + '/100 ليلاً!' });
     }
     if (tests.bend.rigidityScore >= 90) {
-      tags.push({
-        code: 'TANK_BUILD',
-        type: 'positive',
-        label: 'صلابة فولاذية (TANK_BUILD)',
-        detail: 'يتحمل ضغط ' + tests.bend.maxForceN + ' نيوتن بثبات مذهل.'
-      });
+      tags.push({ code: 'TANK_BUILD', type: 'positive', label: 'صلابة فولاذية (TANK_BUILD)', detail: 'يتحمل ضغط ' + tests.bend.maxForceN + ' نيوتن بثبات مذهل.' });
     }
     if (tests.optics.nightScore >= 85) {
-      tags.push({
-        code: 'NIGHT_KING',
-        type: 'positive',
-        label: 'ملك التصوير الليلي (NIGHT_KING)',
-        detail: 'تفوق بصري ليلي بدرجة ' + tests.optics.nightScore + '/100.'
-      });
+      tags.push({ code: 'NIGHT_KING', type: 'positive', label: 'ملك التصوير الليلي (NIGHT_KING)', detail: 'تفوق بصري ليلي بدرجة ' + tests.optics.nightScore + '/100.' });
     }
     if (tests.optics.wobbleFree) {
-      tags.push({
-        code: 'ZERO_WOBBLE',
-        type: 'positive',
-        label: 'ثبات كامل (ZERO_WOBBLE)',
-        detail: 'لا يهتز الهاتف أبداً عند وضعه على الطاولة.'
-      });
+      tags.push({ code: 'ZERO_WOBBLE', type: 'positive', label: 'ثبات كامل (ZERO_WOBBLE)', detail: 'لا يهتز الهاتف أبداً عند وضعه على الطاولة.' });
     }
     if (metrics.ergonomicsScore >= 85 && metrics.estTotalWeightG <= 185) {
-      tags.push({
-        code: 'FEATHER_COMFORT',
-        type: 'positive',
-        label: 'راحة ريشية (FEATHER_COMFORT)',
-        detail: 'وزن خفيف (' + metrics.estTotalWeightG + 'g) ومسكة مريحة بيد واحدة.'
-      });
+      tags.push({ code: 'FEATHER_COMFORT', type: 'positive', label: 'راحة ريشية (FEATHER_COMFORT)', detail: 'وزن خفيف (' + metrics.estTotalWeightG + 'g) ومسكة مريحة بيد واحدة.' });
     }
 
     return tags;
   }
 
-  /* ---------------------------------------------------------
-     6. تشغيل الفحص الشامل وإصدار شهادة المختبر
-     --------------------------------------------------------- */
   function runAllTests(project, specialtyId, eraLevel) {
     var metrics = PW.Physics.evaluateFullPhone(project, specialtyId, eraLevel);
     var thermal = runThermalTest(project, metrics);
     var bend = runBendTest(project, metrics);
     var battery = runBatteryTest(project, metrics);
     var optics = runOpticsTest(project, metrics);
+    var software = runSoftwareTest(project, metrics);
+    var audio = runAudioHapticsTest(project, metrics);
 
-    var tests = { thermal: thermal, bend: bend, battery: battery, optics: optics };
+    var tests = { thermal: thermal, bend: bend, battery: battery, optics: optics, software: software, audio: audio };
     var tags = extractPhysicsTags(project, metrics, tests);
 
-    // حساب الدرجة الهندسية الشاملة مع عقوبة العيب القاتل (Dealbreaker Penalty)
     var baseScore = (
-      metrics.sustainedPerfScore * 0.22 +
-      metrics.enduranceScore * 0.20 +
-      metrics.cameraScore * 0.18 +
-      metrics.displayScore * 0.14 +
-      metrics.rigidityScore * 0.13 +
-      metrics.ergonomicsScore * 0.13
+      metrics.sustainedPerfScore * 0.18 +
+      metrics.enduranceScore * 0.16 +
+      metrics.cameraScore * 0.15 +
+      metrics.uxScore * 0.14 +
+      metrics.audioHapticsScore * 0.12 +
+      metrics.displayScore * 0.11 +
+      metrics.rigidityScore * 0.07 +
+      metrics.ergonomicsScore * 0.07
     );
 
     var penalty = 0;
     var blockers = 0;
     for (var i = 0; i < tags.length; i++) {
       if (tags[i].type === 'blocker') { penalty += 22; blockers += 1; }
-      else if (tags[i].code === 'BEND_SNAP' || tags[i].code === 'THROTTLE_OVEN') { penalty += 14; }
-      else if (tags[i].type === 'negative') { penalty += 5; }
-      else if (tags[i].type === 'positive') { baseScore += 2.2; }
+      else if (tags[i].code === 'BEND_SNAP' || tags[i].code === 'THROTTLE_OVEN' || tags[i].code === 'BUGGY_LAUNCH') { penalty += 13; }
+      else if (tags[i].type === 'negative') { penalty += 4.5; }
+      else if (tags[i].type === 'positive') { baseScore += 1.8; }
     }
 
     var overallScore = Math.round(clamp(baseScore - penalty, 12, 100));
@@ -423,6 +383,8 @@
       bend: bend,
       battery: battery,
       optics: optics,
+      software: software,
+      audio: audio,
       tags: tags,
       bomCost: metrics.totalBomCost,
       weightG: metrics.estTotalWeightG,
@@ -435,6 +397,8 @@
     runBendTest: runBendTest,
     runBatteryTest: runBatteryTest,
     runOpticsTest: runOpticsTest,
+    runSoftwareTest: runSoftwareTest,
+    runAudioHapticsTest: runAudioHapticsTest,
     runAllTests: runAllTests
   };
 })(window.PW = window.PW || {});
