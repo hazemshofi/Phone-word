@@ -4,28 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b1120">
-  <title>عالم الهواتف | Phone World — الدفعة 1</title>
+  <title>عالم الهواتف | Phone World — الدفعة 2</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="manifest" href="./manifest.json">
-  <link rel="stylesheet" href="./styles/themes.css">
-  <link rel="stylesheet" href="./styles/base.css">
+  <link rel="stylesheet" href="./styles-themes.css">
+  <link rel="stylesheet" href="./styles-base.css">
+  <link rel="stylesheet" href="./styles-studio.css">
 </head>
 <body>
 
-  <!-- الإشعارات العائمة -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- =========================================================
-       الشاشة 1: معالج تأسيس الشركة (Founding Wizard)
+       الشاشة 1: معالج تأسيس الشركة
        ========================================================= -->
   <main id="wizard-screen" class="wizard-screen">
     <header class="hero-header">
-      <span class="badge badge-accent">الدفعة 1 • النواة التأسيسية</span>
+      <span class="badge badge-accent">الدفعة 2 • استوديو التصميم الصناعي V1</span>
       <h1 class="hero-title">عالم الهواتف</h1>
-      <p class="hero-desc">أسّس شركتك التقنية، هندس هواتفك بفيزياء حقيقية، ونافس عمالقة السوق.</p>
+      <p class="hero-desc">أسّس شركتك التقنية، هندس هيكل هاتفك بفيزياء حقيقية، ونافس عمالقة السوق.</p>
     </header>
 
-    <!-- بطاقة استكمال آخر حفظ -->
     <section id="wizard-resume-card" class="card hidden">
       <div class="card-header">
         <div>
@@ -36,7 +35,6 @@
       </div>
     </section>
 
-    <!-- نموذج تأسيس شركة جديدة -->
     <form id="form-found-company" class="card" novalidate>
       <div class="card-header">
         <div>
@@ -94,7 +92,6 @@
        ========================================================= -->
   <div id="app-shell" class="app-shell hidden">
 
-    <!-- الشريط العلوي HUD + المحرك الزمني -->
     <header class="top-hud">
       <div class="hud-row">
         <div class="brand-pill">
@@ -121,7 +118,6 @@
       </div>
     </header>
 
-    <!-- المحتوى الرئيسي المتبدل -->
     <main class="main-content">
 
       <!-- 1. لوحة التحكم / المقر -->
@@ -143,9 +139,19 @@
             <span id="stat-days" class="stat-hint">0 يوم تشغيلي</span>
           </div>
           <div class="stat-box">
-            <span class="stat-label">البنية التقنية</span>
-            <span class="stat-value">الدفعة 1</span>
-            <span class="stat-hint">Schema v1 جاهز للترقية</span>
+            <span class="stat-label">المشاريع النشطة</span>
+            <span id="stat-projects-count" class="stat-value">0 / 3</span>
+            <span class="stat-hint">الدفعة 2 • Schema v2</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">إجراء سريع</h2>
+              <p class="card-subtitle">صمّم أول هاتف لك وشاهد تأثير السمك والخامات على الحجم الداخلي والانحناء</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-action="project-create">+ تصميم هاتف جديد</button>
           </div>
         </div>
 
@@ -153,7 +159,7 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">سجل أحداث الشركة</h2>
-              <p class="card-subtitle">شغّل الزمن من الأعلى لمتابعة التقارير الأسبوعية والربع سنوية</p>
+              <p class="card-subtitle">التقارير الأسبوعية والربع سنوية وقرارات الهندسة</p>
             </div>
           </div>
           <div id="dashboard-feed" class="feed-list"></div>
@@ -163,28 +169,166 @@
           <div class="card-header">
             <div>
               <h2 class="card-title">تقدّم البناء (المرحلة الأولى)</h2>
-              <p class="card-subtitle">ملفات المشروع مقسّمة لاستقبال الدفعات القادمة دون تعديل النواة</p>
+              <p class="card-subtitle">هيكل مسطّح بالبادئات لرفع فوري وسهل على GitHub Pages</p>
             </div>
           </div>
           <div id="dashboard-roadmap" class="roadmap-list"></div>
         </div>
       </section>
 
-      <!-- 2. المشاريع والتصميم (جاهز للدفعة 2 و3 و4) -->
+      <!-- 2. المشاريع واستوديو التصميم الصناعي V1 (الدفعة 2) -->
       <section class="view-section" data-view="projects">
-        <div class="card placeholder-box">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">مشاريع الشركة الحالية</h2>
+              <p class="card-subtitle">يمكنك تصميم حتى 3 نماذج هواتف بالتوازي ومقارنة فيزيائيتها</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-action="project-create">+ مشروع جديد</button>
+          </div>
+          <div id="studio-projects-list" class="roadmap-list"></div>
+        </div>
+
+        <!-- حالة عدم وجود مشروع بعد -->
+        <div id="studio-empty-box" class="card placeholder-box">
           <div class="placeholder-icon">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
           </div>
-          <h2 class="card-title">استوديو التصميم والعتاد</h2>
+          <h2 class="card-title">استوديو التصميم الصناعي جاهز</h2>
           <p class="card-subtitle" style="max-width:420px;">
-            شريحة المشاريع (<code>state.projects</code>) جاهزة في المحرك! ستُفتح في <strong>الدفعة 2</strong> شاشة تصميم أبعاد الهاتف وخاماته مع حساب الحجم الداخلي والوزن حياً بـ SVG.
+            اضغط على «مشروع جديد» لفتح طاولة التصميم، التحكم بالأبعاد والخامات، ورؤية الحجم الداخلي الصافي والوزن وصلابة الانحناء مباشرة.
           </p>
-          <span class="badge badge-accent">الدفعة القادمة: الدفعة 2</span>
+          <button type="button" class="btn btn-primary" data-action="project-create">بدء أول تصميم هاتف</button>
+        </div>
+
+        <!-- مساحة عمل الاستوديو الفعلية -->
+        <div id="studio-workspace" class="studio-layout hidden">
+
+          <!-- العمود الأيمن/العلوي: معاينة SVG الحية + الفيزياء -->
+          <div class="card studio-stage-card">
+            <div class="view-angle-tabs">
+              <button type="button" class="angle-btn active" data-angle="back">الظهر</button>
+              <button type="button" class="angle-btn" data-angle="front">الواجهة</button>
+              <button type="button" class="angle-btn" data-angle="side">الجانب والسمك</button>
+            </div>
+
+            <div class="phone-stage">
+              <div id="studio-svg-stage"></div>
+              <div id="studio-dim-caption" class="dim-caption">161.0 × 75.2 × 8.2 mm</div>
+            </div>
+
+            <div id="studio-physics-grid" class="physics-grid"></div>
+            <div id="studio-physics-flags" class="physics-flags"></div>
+
+            <button type="button" class="btn btn-primary btn-block" data-action="design-lock-stage">
+              اعتماد الهيكل الهندسي (جاهز للدفعة 3)
+            </button>
+          </div>
+
+          <!-- العمود الأيسر/السفلي: أدوات التحكم بالأبعاد والخامات والشكل -->
+          <div class="card">
+            <div class="form-group">
+              <label class="form-label" for="input-project-name">اسم الهاتف / الطراز</label>
+              <input type="text" id="input-project-name" class="input-field" maxlength="30" placeholder="مثال: Nova X1 Pro">
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">قوالب هندسية سريعة (للتجربة الفورية)</span>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="compact">مدمج مريح</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="flagship">رائد تيتانيوم</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="gaming">وحش ألعاب معدني</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="budget">اقتصادي خفيف</button>
+              </div>
+            </div>
+
+            <div class="studio-tabs">
+              <button type="button" class="studio-tab-btn active" data-studio-tab="dims">الأبعاد والحواف</button>
+              <button type="button" class="studio-tab-btn" data-studio-tab="materials">الخامات والهيكل</button>
+              <button type="button" class="studio-tab-btn" data-studio-tab="style">الكاميرا والألوان</button>
+            </div>
+
+            <!-- تبويب 1: الأبعاد والحواف -->
+            <div id="studio-pane-dims">
+              <div class="slider-group">
+                <div class="slider-top">
+                  <span class="slider-label">الطول (Length)</span>
+                  <span id="val-length" class="slider-val">161.0 mm</span>
+                </div>
+                <input type="range" id="range-length" class="range-input" min="135" max="175" step="0.5" value="161">
+                <div class="slider-hints"><span>135 مم (مدمج)</span><span>175 مم (عملاق)</span></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-top">
+                  <span class="slider-label">العرض (Width)</span>
+                  <span id="val-width" class="slider-val">75.2 mm</span>
+                </div>
+                <input type="range" id="range-width" class="range-input" min="64" max="82" step="0.2" value="75.2">
+                <div class="slider-hints"><span>64 مم (بيد واحدة)</span><span>82 مم (عريض جداً)</span></div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-top">
+                  <span class="slider-label">السمك (Thickness)</span>
+                  <span id="val-thickness" class="slider-val">8.2 mm</span>
+                </div>
+                <input type="range" id="range-thickness" class="range-input" min="5.8" max="11.5" step="0.1" value="8.2">
+                <div class="slider-hints"><span>5.8 مم (خطر انحناء!)</span><span>11.5 مم (مساحة ضخمة)</span></div>
+              </div>
+
+              <div class="form-group">
+                <span class="form-label">شكل الحواف الجانبية</span>
+                <div id="studio-edge-grid" class="choice-grid-2 cols-3"></div>
+              </div>
+            </div>
+
+            <!-- تبويب 2: الخامات والهيكل -->
+            <div id="studio-pane-materials" class="hidden">
+              <div class="form-group">
+                <span class="form-label">خامة الإطار (تؤثر على الصلابة والوزن والحرارة)</span>
+                <div id="studio-frame-grid" class="choice-grid-2"></div>
+              </div>
+
+              <div class="form-group">
+                <span class="form-label">خامة الظهر (تؤثر على الشحن اللاسلكي والتبريد)</span>
+                <div id="studio-back-grid" class="choice-grid-2"></div>
+              </div>
+            </div>
+
+            <!-- تبويب 3: الكاميرا والواجهة والألوان -->
+            <div id="studio-pane-style" class="hidden">
+              <div class="form-group">
+                <span class="form-label">تصميم جزيرة الكاميرات</span>
+                <div id="studio-camera-grid" class="choice-grid-2"></div>
+              </div>
+
+              <div class="form-group">
+                <span class="form-label">حواف الشاشة الأمامية</span>
+                <div id="studio-bezel-grid" class="choice-grid-2 cols-3"></div>
+              </div>
+
+              <div class="form-group">
+                <span class="form-label">شكل الكاميرا الأمامية</span>
+                <div id="studio-cutout-grid" class="choice-grid-2 cols-3"></div>
+              </div>
+
+              <div class="form-group">
+                <span class="form-label">لون الظهر</span>
+                <div id="studio-back-colors" class="swatch-grid"></div>
+              </div>
+
+              <div class="form-group">
+                <span class="form-label">لون الإطار المعدني/الجانبي</span>
+                <div id="studio-frame-colors" class="swatch-grid"></div>
+              </div>
+            </div>
+
+          </div>
         </div>
       </section>
 
-      <!-- 3. السوق والمنافسون (جاهز للدفعة 5 و11 و13) -->
+      <!-- 3. السوق والمنافسون -->
       <section class="view-section" data-view="market">
         <div class="card placeholder-box">
           <div class="placeholder-icon">
@@ -192,9 +336,9 @@
           </div>
           <h2 class="card-title">السوق العالمي والمورّدون</h2>
           <p class="card-subtitle" style="max-width:440px;">
-            هنا ستظهر المبيعات الأسبوعية والمراجعات التقنية (الدفعة 5)، وعقود المورّدين مثل كوالترون ولومينيكس (الدفعة 11)، والشركات الثماني المنافسة بالذكاء الاصطناعي (الدفعة 13).
+            بعد إتمام استوديو التصميم الآن في الدفعة 2، سنضيف في <strong>الدفعة 3</strong> اختيار القطع الداخلية (المعالج، الشاشة، البطارية، التبريد) ثم الإطلاق والمراجعات في الدفعة 5.
           </p>
-          <span class="badge badge-info">شريحة السوق مهيأة في state.js</span>
+          <span class="badge badge-info">جاهز للمراحل القادمة</span>
         </div>
       </section>
 
@@ -220,16 +364,12 @@
         </div>
 
         <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">التقارير الربع سنوية</h2>
-          </div>
+          <div class="card-header"><h2 class="card-title">التقارير الربع سنوية</h2></div>
           <div id="finance-reports" class="ledger-table"></div>
         </div>
 
         <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">دفتر الحركات المالية الأخيرة</h2>
-          </div>
+          <div class="card-header"><h2 class="card-title">دفتر الحركات المالية الأخيرة</h2></div>
           <div id="finance-ledger" class="ledger-table"></div>
         </div>
       </section>
@@ -239,7 +379,7 @@
         <div class="card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">خانات الحفظ المحلية</h2>
+              <h2 class="card-title">خانات الحفظ المحلية (Schema v2)</h2>
               <p id="storage-usage-text" class="card-subtitle">0 KB</p>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" data-action="open-export-modal">تصدير / استيراد JSON</button>
@@ -251,9 +391,7 @@
         </div>
 
         <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">المظهر وإعدادات النظام</h2>
-          </div>
+          <div class="card-header"><h2 class="card-title">المظهر وإعدادات النظام</h2></div>
           <div class="form-group">
             <span class="form-label">ثيم الواجهة</span>
             <div class="theme-switcher">
@@ -277,7 +415,6 @@
 
     </main>
 
-    <!-- شريط التنقل السفلي -->
     <nav class="bottom-nav" aria-label="التنقل الرئيسي">
       <div class="bottom-nav-inner">
         <button type="button" class="nav-btn active" data-route="dashboard">
@@ -325,7 +462,7 @@
 
       <div class="form-group">
         <label class="form-label" for="textarea-import-json">استيراد حفظ (لصق نص JSON أو اختيار ملف):</label>
-        <textarea id="textarea-import-json" class="textarea-field" placeholder='الصق محتوى ملف الحفظ هنا...'></textarea>
+        <textarea id="textarea-import-json" class="textarea-field" placeholder="الصق محتوى ملف الحفظ هنا..."></textarea>
         <div class="btn-row" style="margin-top:6px;">
           <button type="button" class="btn btn-primary btn-sm" data-action="import-paste-json">استعادة من النص</button>
           <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
@@ -337,14 +474,19 @@
     </div>
   </div>
 
-  <!-- تحميل السكربتات بترتيب الاعتمادية الدقيق (يعمل على GitHub Pages و file:// معاً) -->
-  <script src="./data/founding-presets.js"></script>
-  <script src="./core/event-bus.js"></script>
-  <script src="./core/state.js"></script>
-  <script src="./core/save-manager.js"></script>
-  <script src="./core/time-engine.js"></script>
-  <script src="./ui/router.js"></script>
-  <script src="./ui/ui.js"></script>
-  <script src="./ui/app.js"></script>
+  <!-- جميع الملفات مسطّحة في الجذر بترتيب الاعتمادية الدقيق -->
+  <script src="./data-founding-presets.js"></script>
+  <script src="./data-design-parts.js"></script>
+  <script src="./core-event-bus.js"></script>
+  <script src="./core-physics.js"></script>
+  <script src="./core-state.js"></script>
+  <script src="./core-save-manager.js"></script>
+  <script src="./core-time-engine.js"></script>
+  <script src="./systems-design-studio.js"></script>
+  <script src="./ui-router.js"></script>
+  <script src="./ui-phone-preview.js"></script>
+  <script src="./ui-studio.js"></script>
+  <script src="./ui-main.js"></script>
+  <script src="./ui-app.js"></script>
 </body>
 </html>
