@@ -1,5 +1,7 @@
 /* =========================================================
-   راسم معاينة الهاتف الحية بـ SVG (ظهر / واجهة / جانب / الداخل X-Ray)
+   راسم معاينة الهاتف الحية بـ SVG (Batch 4B)
+   4 زوايا: الظهر | الواجهة | الجانب | الأشعة السينية والحرارة (X-Ray)
+   + تأثيرات بصرية فورية لاختبار الحرارة والانحناء على الهاتف المثبّت
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -47,81 +49,115 @@
     return lens(bx + 12, by + 14, 8.2) + lens(bx + 12, by + 36, 8.2) + lens(bx + 12, by + 58, 8.2) + flash(bx + 32, by + 25);
   }
 
-  function renderInternalXRay(project, metrics, x, y, pw, ph, r, vbW, vbH) {
-    var hw = project.hardware || {};
-    var cooling = PW.Components.getCooling(hw.coolingId);
-    var wireless = PW.Components.getWireless(hw.wirelessId);
-    var secCam = PW.Components.getSecCam(hw.secCamId);
-    var soc = PW.Components.getSoC(hw.socId);
-    var batMah = Number(hw.batteryMah) || 5000;
+  function renderLabOverlay(effect, metrics, x, y, pw, ph, vbW) {
+    if (!effect) return '';
+    if (effect === 'thermal') {
+      var hot = metrics.stabilityPct < 75;
+      var warm = metrics.stabilityPct < 88;
+      var c1 = hot ? '#ef4444' : (warm ? '#f59e0b' : '#22c55e');
+      var c2 = hot ? '#f97316' : (warm ? '#facc15' : '#38bdf8');
+      var cx = Math.round(x + pw * 0.56);
+      var cy = Math.round(y + ph * 0.36);
+      return '<defs><radialGradient id="thermGlow" cx="50%" cy="50%" r="55%">' +
+        '<stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.88"/>' +
+        '<stop offset="55%" stop-color="' + c2 + '" stop-opacity="0.45"/>' +
+        '<stop offset="100%" stop-color="' + c2 + '" stop-opacity="0"/>' +
+        '</radialGradient></defs>' +
+        '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + Math.round(pw * 0.48) + '" ry="' + Math.round(ph * 0.28) + '" fill="url(#thermGlow)"/>' +
+        '<rect x="' + (vbW / 2 - 44) + '" y="' + (y + ph - 22) + '" width="88" height="16" rx="8" fill="rgba(2,6,23,0.86)" stroke="' + c1 + '" stroke-width="1"/>' +
+        '<text x="' + (vbW / 2) + '" y="' + (y + ph - 11) + '" text-anchor="middle" fill="' + c1 + '" font-size="9.5" font-weight="800" font-family="monospace">' + metrics.socPeakTempC + '°C / ' + metrics.stabilityPct + '%</text>';
+    }
+    if (effect === 'bend') {
+      var snap = metrics.rigidityScore < 52;
+      var warn = metrics.rigidityScore < 68;
+      var bCol = snap ? '#ef4444' : (warn ? '#fbbf24' : '#34d399');
+      var midY = Math.round(y + ph / 2);
+      var crack = snap
+        ? '<path d="M' + (x + 2) + ' ' + midY + ' L' + (x + pw * 0.36) + ' ' + (midY - 7) + ' L' + (x + pw * 0.62) + ' ' + (midY + 8) + ' L' + (x + pw - 2) + ' ' + (midY - 2) + '" fill="none" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>'
+        : '<line x1="' + (x + 8) + '" y1="' + midY + '" x2="' + (x + pw - 8) + '" y2="' + midY + '" stroke="' + bCol + '" stroke-width="2" stroke-dasharray="4 3"/>';
+      return crack +
+        // أسهم الضغط الجانبي
+        '<path d="M' + (x - 18) + ' ' + midY + ' L' + (x - 5) + ' ' + midY + ' M' + (x - 10) + ' ' + (midY - 4) + ' L' + (x - 5) + ' ' + midY + ' L' + (x - 10) + ' ' + (midY + 4) + '" stroke="' + bCol + '" stroke-width="2" fill="none"/>' +
+        '<path d="M' + (x + pw + 18) + ' ' + midY + ' L' + (x + pw + 5) + ' ' + midY + ' M' + (x + pw + 10) + ' ' + (midY - 4) + ' L' + (x + pw + 5) + ' ' + midY + ' L' + (x + pw + 10) + ' ' + (midY + 4) + '" stroke="' + bCol + '" stroke-width="2" fill="none"/>' +
+        '<rect x="' + (vbW / 2 - 42) + '" y="' + (y + ph - 22) + '" width="84" height="16" rx="8" fill="rgba(2,6,23,0.86)" stroke="' + bCol + '" stroke-width="1"/>' +
+        '<text x="' + (vbW / 2) + '" y="' + (y + ph - 11) + '" text-anchor="middle" fill="' + bCol + '" font-size="9.5" font-weight="800">' + (snap ? 'SNAP! ' : 'صلابة ') + metrics.rigidityScore + '/100</text>';
+    }
+    return '';
+  }
 
+  function renderXRayView(project, metrics, x, y, pw, ph, r, vbW, vbH, effect) {
+    var hw = PW.Physics.normalizeHardware(project.hardware);
+    var cooling = PW.Components.getCooling(hw.coolingId);
+    var soc = PW.Components.getSoC(hw.socId);
+    var chem = PW.Components.getBatteryChem(hw.batteryChemId);
+
+    var borderCol = metrics.isOvercrowded ? '#ef4444' : '#38bdf8';
     var innerX = x + 6;
     var innerY = y + 6;
     var innerW = pw - 12;
     var innerH = ph - 12;
 
-    var borderCol = metrics.isOvercrowded ? '#ef4444' : '#38bdf8';
+    // 1. وحدة الكاميرا الداخلية بالأعلى
+    var camH = Math.round(innerH * 0.22);
+    var camBox = '<rect x="' + (innerX + 4) + '" y="' + (innerY + 4) + '" width="' + Math.round(innerW * 0.44) + '" height="' + camH + '" rx="6" fill="rgba(129,140,248,0.22)" stroke="#818cf8" stroke-width="1.2"/>' +
+      '<circle cx="' + (innerX + 4 + Math.round(innerW * 0.22)) + '" cy="' + (innerY + 4 + Math.round(camH * 0.5)) + '" r="8" fill="none" stroke="#c7d2fe" stroke-width="1.3"/>';
 
-    // الكاميرا العلوية
-    var camH = Math.round(Math.min(innerH * 0.28, 22 + metrics.volBreakdown.cam * 4.2));
-    var camW = secCam.id === 'sec_periscope_5x' ? Math.round(innerW * 0.62) : Math.round(innerW * 0.44);
+    // 2. اللوحة الأم + المعالج (SoC) + التبريد
+    var socBoxX = innerX + Math.round(innerW * 0.52);
+    var socBoxW = Math.round(innerW * 0.44);
+    var heatCol = metrics.stabilityPct < 72 ? '#ef4444' : (metrics.stabilityPct < 88 ? '#fbbf24' : '#34d399');
+    var socBox = '<rect x="' + socBoxX + '" y="' + (innerY + 4) + '" width="' + socBoxW + '" height="' + Math.round(innerH * 0.34) + '" rx="6" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1"/>' +
+      '<rect x="' + (socBoxX + 7) + '" y="' + (innerY + 14) + '" width="' + (socBoxW - 14) + '" height="' + (socBoxW - 14) + '" rx="4" fill="' + heatCol + '" fill-opacity="0.28" stroke="' + heatCol + '" stroke-width="1.5"/>' +
+      '<text x="' + (socBoxX + socBoxW / 2) + '" y="' + (innerY + 14 + (socBoxW - 14) / 2 + 3) + '" text-anchor="middle" fill="#f8fafc" font-size="8" font-weight="800">SoC</text>';
 
-    // اللوحة الأم + المعالج بجانب الكاميرا
-    var socX = innerX + camW + 4;
-    var socW = Math.max(24, innerW - camW - 6);
-    var socH = Math.max(46, camH + 10);
-
-    // البطارية بحجم يتناسب مع استهلاكها الفعلي من المساحة
-    var batTop = innerY + Math.max(camH, socH) + 6;
-    var maxBatBoxH = Math.max(36, innerH - (batTop - innerY) - 22);
-    var fillRatio = Math.min(1.22, metrics.volBreakdown.bat / Math.max(8, metrics.usableVolCm3 * 0.52));
-    var batH = Math.round(Math.min(maxBatBoxH + (metrics.isOvercrowded ? 18 : 0), Math.max(34, maxBatBoxH * fillRatio)));
-    var batColor = metrics.isOvercrowded ? 'rgba(239,68,68,0.34)' : 'rgba(52,211,153,0.24)';
-    var batStroke = metrics.isOvercrowded ? '#ef4444' : '#34d399';
-
-    // غرفة التبريد / المروحة
+    // غرفة التبريد أو المروحة
     var coolEl = '';
+    var coolY = innerY + Math.round(innerH * 0.29);
     if (cooling.id === 'active_fan') {
-      coolEl = '<circle cx="' + (socX + socW / 2) + '" cy="' + (innerY + socH - 12) + '" r="13" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="1.4"/>' +
-        '<path d="M' + (socX + socW / 2 - 7) + ' ' + (innerY + socH - 12) + ' L' + (socX + socW / 2 + 7) + ' ' + (innerY + socH - 12) + ' M' + (socX + socW / 2) + ' ' + (innerY + socH - 19) + ' L' + (socX + socW / 2) + ' ' + (innerY + socH - 5) + '" stroke="#38bdf8" stroke-width="1.5"/>';
-    } else if (cooling.id === 'vc_ultra_xl' || cooling.id === 'vc_medium') {
-      var vcH = cooling.id === 'vc_ultra_xl' ? Math.round(innerH * 0.55) : Math.round(innerH * 0.34);
-      coolEl = '<rect x="' + (innerX + innerW * 0.24) + '" y="' + (innerY + 26) + '" width="' + Math.round(innerW * 0.52) + '" height="' + vcH + '" rx="8" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 2"/>';
+      var fx = innerX + Math.round(innerW * 0.26);
+      var fy = coolY + 10;
+      coolEl = '<circle cx="' + fx + '" cy="' + fy + '" r="14" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="1.5"/>' +
+        '<path d="M' + (fx - 8) + ' ' + fy + ' L' + (fx + 8) + ' ' + fy + ' M' + fx + ' ' + (fy - 8) + ' L' + fx + ' ' + (fy + 8) + '" stroke="#e0f2fe" stroke-width="2"/>';
+    } else if (cooling.id === 'vapor_xl' || cooling.id === 'vapor_std') {
+      var vcH = cooling.id === 'vapor_xl' ? Math.round(innerH * 0.26) : Math.round(innerH * 0.16);
+      coolEl = '<rect x="' + (innerX + 8) + '" y="' + coolY + '" width="' + (innerW - 16) + '" height="' + vcH + '" rx="5" fill="rgba(251,146,60,0.22)" stroke="#fb923c" stroke-width="1.2" stroke-dasharray="3 2"/>';
     } else if (cooling.id === 'copper_pipe') {
-      coolEl = '<path d="M' + (socX + 10) + ' ' + (innerY + 22) + ' L' + (socX + 10) + ' ' + (batTop + 26) + '" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" opacity="0.7"/>';
+      coolEl = '<line x1="' + (socBoxX + 10) + '" y1="' + (innerY + 38) + '" x2="' + (innerX + 18) + '" y2="' + (coolY + 26) + '" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>';
     }
 
-    // ملف الشحن اللاسلكي فوق البطارية
+    // 3. كتلة البطارية بحجم يتناسب مع السعة المختارة
+    var batFrac = Math.min(1.06, hw.batteryMah / Math.max(3200, metrics.maxBatteryEstMah));
+    var batH = Math.round(innerH * (0.34 + 0.16 * batFrac));
+    var batY = innerY + innerH - batH - 16;
+    var batStroke = metrics.isOvercrowded ? '#ef4444' : (chem.id === 'sic_voltex' ? '#34d399' : '#38bdf8');
+    var batFill = metrics.isOvercrowded ? 'rgba(239,68,68,0.24)' : 'rgba(52,211,153,0.18)';
+    var batBox = '<rect x="' + (innerX + 6) + '" y="' + batY + '" width="' + (innerW - 12) + '" height="' + batH + '" rx="7" fill="' + batFill + '" stroke="' + batStroke + '" stroke-width="1.4"/>' +
+      '<text x="' + (vbW / 2) + '" y="' + (batY + batH / 2 - 2) + '" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="800" font-family="monospace">' + hw.batteryMah + ' mAh</text>' +
+      '<text x="' + (vbW / 2) + '" y="' + (batY + batH / 2 + 10) + '" text-anchor="middle" fill="#94a3b8" font-size="7.5">' + (chem.id === 'sic_voltex' ? 'Si/C High-Density' : 'Li-Po') + ' • ' + metrics.spaceUsagePct + '%</text>';
+
+    // ملف الشحن اللاسلكي إن كان مفعلاً
     var coilEl = '';
-    if (wireless.watts > 0) {
-      var cCx = innerX + innerW / 2;
-      var cCy = batTop + Math.min(batH, maxBatBoxH) / 2;
-      coilEl = '<circle cx="' + cCx + '" cy="' + cCy + '" r="22" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="5 2" opacity="0.85"/>' +
-        '<circle cx="' + cCx + '" cy="' + cCy + '" r="15" fill="none" stroke="#fbbf24" stroke-width="1.3" opacity="0.7"/>';
+    if (hw.wirelessCharging) {
+      var coilCol = metrics.wirelessSupported ? '#fbbf24' : '#ef4444';
+      coilEl = '<circle cx="' + (vbW / 2) + '" cy="' + (batY + batH / 2) + '" r="22" fill="none" stroke="' + coilCol + '" stroke-width="2" stroke-dasharray="4 2" opacity="0.85"/>' +
+        '<circle cx="' + (vbW / 2) + '" cy="' + (batY + batH / 2) + '" r="15" fill="none" stroke="' + coilCol + '" stroke-width="1.2" opacity="0.65"/>';
     }
+
+    // منفذ الشحن والسماعة السفلية
+    var bottomPort = '<rect x="' + (vbW / 2 - 12) + '" y="' + (innerY + innerH - 11) + '" width="24" height="8" rx="2" fill="#334155" stroke="#64748b" stroke-width="1"/>';
+
+    var overlay = renderLabOverlay(effect || 'thermal', metrics, x, y, pw, ph, vbW);
 
     return '<svg viewBox="0 0 ' + vbW + ' ' + vbH + '" width="220" height="252" xmlns="http://www.w3.org/2000/svg">' +
-      '<rect x="' + (x - 2) + '" y="' + (y - 2) + '" width="' + (pw + 4) + '" height="' + (ph + 4) + '" rx="' + (r + 2) + '" fill="#090f1d" stroke="' + borderCol + '" stroke-width="2"/>' +
-      // كتل الكاميرا
-      '<rect x="' + innerX + '" y="' + innerY + '" width="' + camW + '" height="' + camH + '" rx="6" fill="rgba(244,114,182,0.22)" stroke="#f472b6" stroke-width="1.2"/>' +
-      '<text x="' + (innerX + camW / 2) + '" y="' + (innerY + camH / 2 + 3) + '" text-anchor="middle" fill="#f9a8d4" font-size="8.5" font-weight="700">CAM</text>' +
-      // اللوحة والمعالج
-      '<rect x="' + socX + '" y="' + innerY + '" width="' + socW + '" height="' + socH + '" rx="5" fill="rgba(129,140,248,0.22)" stroke="#818cf8" stroke-width="1.2"/>' +
-      '<rect x="' + (socX + 6) + '" y="' + (innerY + 8) + '" width="' + Math.max(12, socW - 12) + '" height="18" rx="3" fill="#312e81" stroke="#a5b4fc" stroke-width="1"/>' +
-      '<text x="' + (socX + socW / 2) + '" y="' + (innerY + 20) + '" text-anchor="middle" fill="#e0e7ff" font-size="7.2" font-weight="700">' + soc.nodeNm + 'nm</text>' +
-      // البطارية
-      '<rect x="' + (innerX + 2) + '" y="' + batTop + '" width="' + (innerW - 4) + '" height="' + batH + '" rx="7" fill="' + batColor + '" stroke="' + batStroke + '" stroke-width="1.5"/>' +
-      '<text x="' + (vbW / 2) + '" y="' + (batTop + Math.min(batH, maxBatBoxH) / 2 + 4) + '" text-anchor="middle" fill="#ecfdf5" font-size="11" font-weight="800" font-family="monospace">' + batMah + ' mAh</text>' +
-      coolEl +
-      coilEl +
-      // اللوحة السفلية USB-C والسماعة
-      '<rect x="' + (innerX + 2) + '" y="' + (innerY + innerH - 15) + '" width="' + (innerW - 4) + '" height="13" rx="3" fill="rgba(100,116,139,0.3)" stroke="#64748b" stroke-width="1"/>' +
-      '<text x="' + (vbW / 2) + '" y="' + (y + ph + 15) + '" text-anchor="middle" fill="' + (metrics.isOvercrowded ? '#f87171' : '#94a3b8') + '" font-size="10.5" font-family="monospace">' +
-      'امتلاء ' + metrics.volumeFillPct + '% (' + metrics.usedVolCm3 + '/' + metrics.usableVolCm3 + ' cm3)</text>' +
+      '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (pw + 6) + '" height="' + (ph + 6) + '" rx="' + (r + 3) + '" fill="#020617" stroke="' + borderCol + '" stroke-width="2"/>' +
+      '<rect x="' + x + '" y="' + y + '" width="' + pw + '" height="' + ph + '" rx="' + r + '" fill="#091326"/>' +
+      camBox + socBox + coolEl + batBox + coilEl + bottomPort +
+      overlay +
+      '<text x="' + (vbW / 2) + '" y="' + (y - 7) + '" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-family="monospace">X-RAY • ' + soc.nodeNm + 'nm • ' + metrics.usedVolCm3 + '/' + metrics.usableVolCm3 + 'cm³</text>' +
       '</svg>';
   }
 
-  function renderSVG(project, metrics, angle) {
+  function renderSVG(project, metrics, angle, labEffect) {
     var d = project.design;
     var edge = PW.DesignParts.getEdge(d.edgeProfile);
     var backMat = PW.DesignParts.getBackMat(d.backMaterial);
@@ -140,8 +176,8 @@
     var x = Math.round((vbW - pw) / 2);
     var y = Math.round((vbH - ph) / 2);
 
-    if (angle === 'internal') {
-      return renderInternalXRay(project, metrics, x, y, pw, ph, r, vbW, vbH);
+    if (angle === 'xray') {
+      return renderXRayView(project, metrics, x, y, pw, ph, r, vbW, vbH, labEffect);
     }
 
     if (angle === 'side') {
@@ -156,6 +192,8 @@
         bumpRect = '<rect x="' + (sx - bumpPx) + '" y="' + (sy + 18) + '" width="' + (bumpPx + 3) + '" height="48" rx="4" fill="#0f172a" stroke="' + frameCol.hex + '" stroke-width="1.4"/>';
       }
 
+      var sideBendOverlay = labEffect === 'bend' ? renderLabOverlay('bend', metrics, sx, sy, bodyThickPx, ph, vbW) : '';
+
       return '<svg viewBox="0 0 ' + vbW + ' ' + vbH + '" width="220" height="252" xmlns="http://www.w3.org/2000/svg">' +
         '<defs><linearGradient id="sideGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="' + frameCol.hex + '"/><stop offset="50%" stop-color="#f8fafc" stop-opacity="0.45"/><stop offset="100%" stop-color="' + frameCol.hex + '"/></linearGradient></defs>' +
         bumpRect +
@@ -163,6 +201,7 @@
         '<rect x="' + (sx + 2) + '" y="' + (sy + 6) + '" width="' + Math.max(4, bodyThickPx - 4) + '" height="' + (ph - 12) + '" rx="4" fill="url(#sideGrad)" opacity="0.35"/>' +
         '<rect x="' + (sx + bodyThickPx - 1) + '" y="' + (sy + 52) + '" width="3.5" height="32" rx="1.5" fill="' + frameCol.hex + '"/>' +
         '<rect x="' + (sx + bodyThickPx - 1) + '" y="' + (sy + 94) + '" width="3.5" height="18" rx="1.5" fill="' + company.accentColor + '"/>' +
+        sideBendOverlay +
         '<line x1="' + (sx - bumpPx - 16) + '" y1="' + (sy + ph + 12) + '" x2="' + (sx + bodyThickPx + 14) + '" y2="' + (sy + ph + 12) + '" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3 2"/>' +
         '<text x="' + (vbW / 2) + '" y="' + (sy + ph + 24) + '" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="monospace">' + d.thicknessMm.toFixed(1) + 'mm | بروز +' + metrics.bumpMm + 'mm</text>' +
         '</svg>';
@@ -185,8 +224,6 @@
         cutoutEl = '<path d="M' + (vbW / 2 - 16) + ' ' + scY + ' Q' + (vbW / 2) + ' ' + (scY + 14) + ' ' + (vbW / 2 + 16) + ' ' + scY + ' Z" fill="#020617"/>';
       }
 
-      var display = PW.Components.getDisplay(project.hardware && project.hardware.displayId);
-
       return '<svg viewBox="0 0 ' + vbW + ' ' + vbH + '" width="220" height="252" xmlns="http://www.w3.org/2000/svg">' +
         '<defs><linearGradient id="wpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + backCol.hex + '"/><stop offset="55%" stop-color="#0f172a"/><stop offset="100%" stop-color="' + company.accentColor + '"/></linearGradient></defs>' +
         '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="' + (pw + 6) + '" height="' + (ph + 6) + '" rx="' + (r + 3) + '" fill="' + frameCol.hex + '"/>' +
@@ -194,8 +231,9 @@
         '<rect x="' + scX + '" y="' + scY + '" width="' + scW + '" height="' + scH + '" rx="' + scR + '" fill="url(#wpGrad)"/>' +
         cutoutEl +
         '<text x="' + (vbW / 2) + '" y="' + (scY + scH * 0.42) + '" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family="system-ui">12:00</text>' +
-        '<text x="' + (vbW / 2) + '" y="' + (scY + scH * 0.52) + '" text-anchor="middle" fill="rgba(255,255,255,0.82)" font-size="9.5">' + metrics.screenInches + '" • ' + display.type + ' ' + display.refreshHz + 'Hz</text>' +
+        '<text x="' + (vbW / 2) + '" y="' + (scY + scH * 0.51) + '" text-anchor="middle" fill="rgba(255,255,255,0.78)" font-size="10">' + metrics.screenInches + '" • ' + metrics.screenRatio + '%</text>' +
         '<rect x="' + (vbW / 2 - 20) + '" y="' + (scY + scH - 8) + '" width="40" height="3" rx="1.5" fill="rgba(255,255,255,0.65)"/>' +
+        renderLabOverlay(labEffect, metrics, x, y, pw, ph, vbW) +
         '</svg>';
     }
 
@@ -218,8 +256,11 @@
       sheen +
       camSvg +
       '<text x="' + (vbW / 2) + '" y="' + (y + ph - 26) + '" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-size="10" font-weight="700" letter-spacing="1.5">' + String(company.name || 'PHONE').slice(0, 12).toUpperCase() + '</text>' +
+      renderLabOverlay(labEffect, metrics, x, y, pw, ph, vbW) +
       '</svg>';
   }
 
-  PW.PhonePreview = { renderSVG: renderSVG };
+  PW.PhonePreview = {
+    renderSVG: renderSVG
+  };
 })(window.PW = window.PW || {});

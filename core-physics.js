@@ -1,7 +1,8 @@
 /* =========================================================
-   محرك الفيزياء الهندسية V2 (Batch 3)
-   يربط التصميم الخارجي بالقطع الداخلية: الحجم الصافي، البطارية،
-   الاختناق الحراري، بروز الكاميرا الفعلي، وساعات تشغيل الشاشة
+   محرك الفيزياء الهندسية V2 (Batch 3B)
+   يحسب الترابط الكامل بين الهيكل والقطع الداخلية:
+   الحجم الصافي، امتلاء الغرفة المغلقة، البطارية وSoT،
+   التشتيت والاختناق الحراري، البصريات وبروز الكاميرا، والمتانة.
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -10,125 +11,150 @@
     return Math.max(min, Math.min(max, val));
   }
 
-  function evaluateFullPhone(design, hardware, specialtyId) {
-    var d = design || {};
-    var hw = hardware || {};
+  function normalizeHardware(hw) {
+    hw = hw || {};
+    return {
+      socId: hw.socId || 'dimensa_v7100',
+      displayId: hw.displayId || 'orient_oled_120',
+      mainCamId: hw.mainCamId || 'solaris_mid50',
+      auxCamId: hw.auxCamId || 'aux_uw12',
+      coolingId: hw.coolingId || 'vapor_std',
+      batteryChemId: hw.batteryChemId || 'lipo_std',
+      batteryMah: clamp(Number(hw.batteryMah) || 5000, 3000, 7500),
+      chargingId: hw.chargingId || 'chg_67',
+      wirelessCharging: Boolean(hw.wirelessCharging),
+      memoryId: hw.memoryId || 'ram8_256',
+      ipRatingId: hw.ipRatingId || 'ip54'
+    };
+  }
 
-    var L = clamp(Number(d.lengthMm) || 161, 135, 175);
-    var W = clamp(Number(d.widthMm) || 75.2, 64, 82);
-    var T = clamp(Number(d.thicknessMm) || 8.2, 5.8, 11.5);
+  // دالة الدفعة 2 تبقى متوافقة 100% مع واجهة 3A وتستفيد من القطع إذا كانت مركّبة
+  function evaluateChassis(design, specialtyId, hardwareOpt) {
+    var projectStub = {
+      design: design || {},
+      hardware: hardwareOpt || {}
+    };
+    return evaluateFullPhone(projectStub, specialtyId, 1.0);
+  }
 
-    var edge = PW.DesignParts.getEdge(d.edgeProfile);
-    var frame = PW.DesignParts.getFrameMat(d.frameMaterial);
-    var back = PW.DesignParts.getBackMat(d.backMaterial);
-    var island = PW.DesignParts.getCameraIsland(d.cameraIsland);
-    var bezel = PW.DesignParts.getBezel(d.bezelProfile);
-    var cutout = PW.DesignParts.getFrontCutout(d.frontCutout);
+  function evaluateFullPhone(project, specialtyId, eraLevel) {
+    var design = (project && project.design) || {};
+    var hw = normalizeHardware(project && project.hardware);
+    var era = Number(eraLevel) || 1.0;
 
+    var L = clamp(Number(design.lengthMm) || 161, 135, 175);
+    var W = clamp(Number(design.widthMm) || 75.2, 64, 82);
+    var T = clamp(Number(design.thicknessMm) || 8.2, 5.8, 11.5);
+
+    var edge = PW.DesignParts.getEdge(design.edgeProfile);
+    var frame = PW.DesignParts.getFrameMat(design.frameMaterial);
+    var back = PW.DesignParts.getBackMat(design.backMaterial);
+    var island = PW.DesignParts.getCameraIsland(design.cameraIsland);
+    var bezel = PW.DesignParts.getBezel(design.bezelProfile);
+    var cutout = PW.DesignParts.getFrontCutout(design.frontCutout);
+
+    // جلب القطع الداخلية من كتالوج 3B
     var soc = PW.Components.getSoC(hw.socId);
-    var mem = PW.Components.getMemory(hw.memoryId);
     var display = PW.Components.getDisplay(hw.displayId);
-    var mainCam = PW.Components.getMainCam(hw.mainCamId);
-    var secCam = PW.Components.getSecCam(hw.secCamId);
+    var mainCam = PW.Components.getMainCamera(hw.mainCamId);
+    var auxCam = PW.Components.getAuxCamera(hw.auxCamId);
     var cooling = PW.Components.getCooling(hw.coolingId);
     var batChem = PW.Components.getBatteryChem(hw.batteryChemId);
     var charging = PW.Components.getCharging(hw.chargingId);
-    var wireless = PW.Components.getWireless(hw.wirelessId);
+    var memory = PW.Components.getMemory(hw.memoryId);
     var ipRating = PW.Components.getIpRating(hw.ipRatingId);
-    var targetBatMah = clamp(Number(hw.batteryMah) || 5000, 2800, 8000);
 
-    // 1. الحجم الخارجي والحجم الداخلي الصافي (سمك الشاشة الفعلي يؤثر مباشرة!)
+    // 1. الحجم الخارجي والداخلي الصافي (مع سمك الشاشة الفعلي LCD مقابل OLED)
     var extVolCm3 = (L * W * T * edge.kShape) / 1000;
+    var wirelessThicknessLossMm = (hw.wirelessCharging && back.wirelessOk) ? 0.45 : 0;
     var innerL = Math.max(80, L - 2 * frame.wallMm - 2 * bezel.bezelMm * 0.45);
     var innerW = Math.max(40, W - 2 * frame.wallMm - 2 * bezel.bezelMm * 0.45);
-    var innerT = Math.max(1.8, T - display.thicknessMm - back.thicknessMm);
-    var layoutEfficiency = 0.87;
-    var usableVolCm3 = Math.max(10, ((innerL * innerW * innerT * edge.kShape) / 1000) * layoutEfficiency);
+    var innerT = Math.max(2.0, T - display.thicknessMm - back.thicknessMm - wirelessThicknessLossMm);
+    var usableVolCm3 = Math.max(12, ((innerL * innerW * innerT * edge.kShape) / 1000) * 0.85);
 
-    // 2. تفصيل استهلاك الحجم الداخلي للقطع بالـ cm³
-    var boardVolCm3 = 8.8; // اللوحة الأم، المودم، منفذ USB-C، الأسلاك، السماعة الافتراضية
-    var socVolCm3 = soc.volumeCm3 + mem.volumeCm3;
-    var camVolCm3 = mainCam.volumeCm3 + secCam.volumeCm3 + island.volumeCm3 * 0.30;
-    var coolVolCm3 = cooling.volumeCm3;
-    var batVolCm3 = (targetBatMah / batChem.densityMahPerCm3) * charging.volumeFactor;
-    var extraVolCm3 = wireless.volumeCm3 + ipRating.volumeCm3;
+    // 2. قانون الغرفة المغلقة: حساب الحجم المستهلك لكل مكوّن بالـ cm^3
+    var volBoard = 8.8; // اللوحة الأم + المودم + منفذ USB + موصلات
+    var volSoCMem = soc.volumeCm3 + memory.volumeCm3;
+    var volCameras = mainCam.volumeCm3 + auxCam.volumeCm3 + (island.volumeCm3 * 0.25);
+    var volCooling = cooling.volumeCm3;
+    var volAudioMotor = 2.6; // سماعات افتراضية + محرك اهتزاز (تُوسع بالدفعة 7)
+    var volBattery = (hw.batteryMah / batChem.densityMahPerCm3) + charging.extraVolCm3;
+    var volMisc = ipRating.extraVolCm3 + (hw.wirelessCharging ? 1.1 : 0);
 
-    var usedVolCm3 = boardVolCm3 + socVolCm3 + camVolCm3 + coolVolCm3 + batVolCm3 + extraVolCm3;
+    var usedVolCm3 = volBoard + volSoCMem + volCameras + volCooling + volAudioMotor + volBattery + volMisc;
     var freeVolCm3 = usableVolCm3 - usedVolCm3;
-    var volumeFillPct = (usedVolCm3 / usableVolCm3) * 100;
-    var isOvercrowded = usedVolCm3 > usableVolCm3 + 0.05;
+    var spaceUsagePct = Math.round((usedVolCm3 / usableVolCm3) * 100);
+    var isOvercrowded = spaceUsagePct > 100;
 
-    // أقصى بطارية تسع فعلياً في المساحة المتبقية بعد وضع باقي القطع
-    var nonBatVol = boardVolCm3 + socVolCm3 + camVolCm3 + coolVolCm3 + extraVolCm3;
-    var availForBatCm3 = Math.max(0, usableVolCm3 - nonBatVol);
-    var maxFitBatteryMah = Math.floor(((availForBatCm3 / charging.volumeFactor) * batChem.densityMahPerCm3) / 100) * 100;
-    maxFitBatteryMah = clamp(maxFitBatteryMah, 0, 8000);
+    // أقصى بطارية ممكنة فعلياً في الفراغ المتبقي للبطارية
+    var volOtherThanBat = usedVolCm3 - volBattery;
+    var maxBatVolCm3 = Math.max(4, usableVolCm3 - volOtherThanBat - charging.extraVolCm3);
+    var maxBatteryEstMah = Math.round((maxBatVolCm3 * batChem.densityMahPerCm3) / 50) * 50;
+    maxBatteryEstMah = clamp(maxBatteryEstMah, 2000, 8500);
 
-    // 3. حساب الوزن الحقيقي من كل قطعة
+    // 3. الوزن الكلي الحقيقي (الإطار + الظهر + كل القطع الداخلية)
     var perimeterMm = 2 * (L + W);
-    var frameMetalVolCm3 = (perimeterMm * frame.wallMm * T * 0.62) / 1000;
-    var backVolCm3 = (L * W * back.thicknessMm * 0.92) / 1000;
-    var frameWeightG = frameMetalVolCm3 * frame.density;
-    var backWeightG = backVolCm3 * back.density;
-    var batWeightG = (targetBatMah / 1000) * batChem.weightPer1000MahG;
-    var boardAndMiscG = 28;
-    var totalWeightG = Math.round(
-      frameWeightG + backWeightG + display.weightG + boardAndMiscG +
-      soc.weightG + mem.weightG + mainCam.weightG + secCam.weightG +
-      cooling.weightG + batWeightG + wireless.weightG
-    );
+    var frameWeightG = ((perimeterMm * frame.wallMm * T * 0.62) / 1000) * frame.density;
+    var backWeightG = ((L * W * back.thicknessMm * 0.92) / 1000) * back.density;
+    var chassisWeightG = frameWeightG + backWeightG + 14; // زجاج الحماية والإطار الداخلي
+    var batteryWeightG = (hw.batteryMah / 1000) * batChem.weightPer1000MahG;
+    var internalPartsWeightG = 28 + display.weightG + soc.weightG + mainCam.weightG + auxCam.weightG + cooling.weightG + batteryWeightG + (hw.wirelessCharging ? 5 : 0);
+    var estTotalWeightG = Math.round(chassisWeightG + internalPartsWeightG);
 
-    // 4. بروز الكاميرا الحقيقي من عمق الحساس والعدسة الفعلية
-    var opticsDepthMm = Math.max(mainCam.depthMm, secCam.depthMm);
-    var bumpMm = Math.max(0, Number((opticsDepthMm - (T - display.thicknessMm)).toFixed(1)));
+    // 4. بروز جزيرة الكاميرا الحقيقي من عمق البصريات (optDepthMm)
+    var bumpMm = Math.max(0, Number((mainCam.optDepthMm - (T - display.thicknessMm)).toFixed(1)));
 
-    // 5. معادلة الحرارة والتبريد والاختناق الحراري (Thermals)
-    var qGen = soc.peakPowerW * (1 - soc.nodeEff * 0.45);
-    var surfaceAreaFactor = clamp((L * W) / 12000, 0.84, 1.24);
-    var shellDissW = surfaceAreaFactor * (frame.thermalK * 2.0 + back.thermalK * 2.5);
-    var specThermalBonus = specialtyId === 'hardware' ? 0.55 : 0;
-    var qDiss = cooling.dissW + shellDissW + specThermalBonus;
-    var thermalRatio = qDiss / Math.max(1.5, qGen);
-    var thermalStabilityPct = Math.round(clamp(
-      thermalRatio >= 1.0
-        ? 92 + Math.min(8, (thermalRatio - 1.0) * 16)
-        : 36 + thermalRatio * 56,
-      32, 100
-    ));
-    // حرارة الظهر التقديرية تحت الضغط بالدرجة المئوية
-    var peakSurfaceTempC = Number(clamp(34 + (qGen / Math.max(2.5, qDiss)) * 10.5 - (back.thermalK < 0.35 ? 1.5 : 0), 33, 55).toFixed(1));
+    // 5. معادلة الحرارة والتشتيت والاختناق الحراري (Thermals)
+    var qGen = soc.peakPowerW * (1.28 - soc.efficiency * 0.35);
+    var surfaceAreaFactor = clamp((L * W) / 12000, 0.85, 1.24);
+    var matThermalK = frame.thermalK * 0.45 + back.thermalK * 0.55;
+    var passiveSurfaceW = 3.2 * surfaceAreaFactor * matThermalK;
+    var qDiss = cooling.dissipationW + passiveSurfaceW;
+    if (specialtyId === 'hardware') qDiss *= 1.07;
 
-    // 6. معادلة عمر البطارية وساعات تشغيل الشاشة (SoT)
-    var batteryWh = (targetBatMah * 3.85) / 1000;
-    var avgSystemPowerW = display.avgPowerW + soc.avgPowerW + mem.powerW + 0.48;
-    var sotHours = Number(clamp(batteryWh / avgSystemPowerW, 2.5, 22.0).toFixed(1));
-    var batteryScore = Math.round(clamp((sotHours / 11.5) * 72 + charging.score * 0.28, 20, 100));
+    var thermalRatio = Number((qDiss / Math.max(1.5, qGen)).toFixed(2));
+    var stabilityPct = Math.round(clamp(thermalRatio >= 1.0 ? 94 + (thermalRatio - 1.0) * 14 : thermalRatio * 92, 42, 100));
 
-    // 7. الأداء الخام والمستقر + التصوير الحقيقي + الشاشة
-    var peakPerfScore = Math.round(clamp(soc.perfScore + mem.perfBonus * 0.65, 20, 100));
-    var sustainedPerfScore = Math.round(clamp(peakPerfScore * (thermalStabilityPct / 100), 15, 100));
+    // الفرق الفيزيائي الواقعي بين حرارة الشريحة وحرارة الظهر بيد المستخدم
+    var socPeakTempC = Number(clamp(46 + (qGen / Math.max(2.2, qDiss)) * 34, 48, 98).toFixed(1));
+    var skinTransfer = 0.42 + matThermalK * 0.42;
+    var skinTempC = Number(clamp(32 + (qGen * skinTransfer * 1.45) - (cooling.id === 'active_fan' ? 3.5 : 0), 33, 52).toFixed(1));
 
-    var oisFactor = mainCam.hasOis ? 1.06 : 0.90;
-    var rawPhoto = (mainCam.lightScore * oisFactor) * 0.60 + soc.ispScore * 0.25 + secCam.versatilityBonus * 0.65;
-    var cameraScore = Math.round(clamp(rawPhoto, 18, 100));
-    var displayScore = display.qualityScore;
+    var thermalConductScore = Math.round(clamp(matThermalK * 100 * surfaceAreaFactor, 18, 100));
+    if (specialtyId === 'hardware') thermalConductScore = Math.min(100, thermalConductScore + 4);
 
-    // 8. المتانة والانحناء وراحة المسكة وجاذبية التصميم
+    // 6. معادلة البطارية وساعات تشغيل الشاشة (SoT) وسرعة الشحن
+    var avgSystemPowerW = display.powerW + soc.idlePowerW + (soc.peakPowerW * 0.19) + 0.42;
+    var wattHours = (hw.batteryMah * 3.85) / 1000;
+    var sotDailyHours = Number((wattHours / avgSystemPowerW).toFixed(1));
+    var sotGamingHours = Number((wattHours / (display.powerW * 1.25 + soc.peakPowerW * 0.72 + 0.6)).toFixed(1));
+    var chargeFullMinutes = Math.round(clamp((wattHours / (charging.watts * 0.62)) * 60 + 12, 19, 155));
+    var enduranceScore = Math.round(clamp((sotDailyHours / 11.5) * 75 + clamp(100 - chargeFullMinutes, 0, 80) * 0.32, 20, 100));
+
+    // 7. معادلة التصوير الحقيقية (دخول الضوء + OIS + ISP + العدسات المساعدة)
+    var lightIntake = mainCam.sensorAreaMm2 / (mainCam.apertureF * mainCam.apertureF);
+    var opticsRaw = clamp((Math.log(1 + lightIntake) / Math.log(1 + 46)) * 88, 18, 96);
+    if (mainCam.ois) opticsRaw = Math.min(100, opticsRaw + 8);
+    var cameraScore = Math.round(clamp(opticsRaw * 0.62 + soc.ispScore * 0.23 + auxCam.bonusScore * 0.65, 18, 100));
+
+    // 8. معادلة الأداء الخام والمستمر
+    var peakPerfScore = Math.round(clamp((soc.perfScore + memory.speedBonus * 0.5) / (0.85 + era * 0.15), 20, 100));
+    var sustainedPerfScore = Math.round(clamp(peakPerfScore * (stabilityPct / 100), 18, 100));
+
+    // 9. معادلة مقاومة الانحناء (Rigidity ~ E_frame * T^2)
     var rawRigidity = frame.rigidity * (T * T) * 1.32;
     if (back.id === 'aluminum_back' || back.id === 'ceramic') rawRigidity += 6;
     if (L > 166) rawRigidity -= (L - 166) * 1.2;
     var rigidityScore = Math.round(clamp(rawRigidity, 15, 100));
 
-    var thermalConductScore = Math.round(clamp((frame.thermalK * 0.45 + back.thermalK * 0.55) * 100 * surfaceAreaFactor, 18, 100));
-    if (specialtyId === 'hardware') thermalConductScore = Math.min(100, thermalConductScore + 4);
-
+    // 10. راحة المسكة (Ergonomics) والشاشة
     var ergo = 86 + edge.ergoBonus;
     if (W > 75) ergo -= (W - 75) * 2.8;
     if (W < 70) ergo += 4;
-    if (totalWeightG > 205) ergo -= (totalWeightG - 205) * 0.45;
+    if (estTotalWeightG > 205) ergo -= (estTotalWeightG - 205) * 0.42;
     if (T > 9.2) ergo -= (T - 9.2) * 3.5;
     if (bumpMm > 3.2 && island.id !== 'visor_bar') ergo -= (bumpMm - 3.2) * 4.0;
-    if (edge.id === 'flat' && totalWeightG > 220) ergo -= 5;
+    if (edge.id === 'flat' && estTotalWeightG > 220) ergo -= 5;
     if (specialtyId === 'design') ergo += 4;
     var ergonomicsScore = Math.round(clamp(ergo, 20, 100));
 
@@ -143,110 +169,113 @@
     ));
     if (specialtyId === 'design') designAppeal = Math.min(100, designAppeal + 5);
 
-    // 9. تكلفة التصنيع الكاملة BOM ($)
+    // 11. التكلفة الكلية للقطعة الواحدة (BOM Cost)
     var chassisCost = Math.round(frame.cost + back.cost + island.cost + bezel.cost + cutout.cost + (L * W > 12500 ? 4 : 0));
-    var batteryCost = Math.round((targetBatMah / 1000) * batChem.costPer1000Mah);
+    var batteryCost = Math.round((hw.batteryMah / 1000) * batChem.costPer1000Mah);
     var hardwareCost = Math.round(
-      soc.cost + mem.cost + display.cost + mainCam.cost + secCam.cost +
-      cooling.cost + batteryCost + charging.cost + wireless.cost + ipRating.cost + 14 // لوحة ومستشعرات وتجميع
+      soc.cost + display.cost + mainCam.cost + auxCam.cost + cooling.cost +
+      batteryCost + charging.cost + memory.cost + ipRating.cost + (hw.wirelessCharging ? 9 : 0) + 12
     );
     var totalBomCost = chassisCost + hardwareCost;
 
-    // 10. كشف التعارضات الفيزيائية الحقيقية والتحذيرات (Hard Conflicts vs Warnings)
-    var hardConflicts = [];
+    // 12. التحذيرات والتعارضات الفيزيائية الحية (Flags & Conflicts)
     var flags = [];
+    var conflicts = [];
 
     if (isOvercrowded) {
-      var excess = (usedVolCm3 - usableVolCm3).toFixed(1);
-      var msgOver = 'تعارض حجم داخلي! القطع تتجاوز مساحة الهيكل بـ ' + excess + ' سم³. قلّص البطارية/التبريد أو اطلب من المصمم زيادة السمك.';
-      hardConflicts.push(msgOver);
-      flags.push({ level: 'danger', text: msgOver });
+      var ovMsg = 'تعارض حجم داخلي (' + spaceUsagePct + '%): القطع أكبر من هيكل الهاتف بـ ' + Math.abs(freeVolCm3).toFixed(1) + ' سم³! زد السمك أو قلّص البطارية/التبريد.';
+      flags.push({ level: 'danger', text: ovMsg });
+      conflicts.push({ code: 'SPACE_OVERFLOW', text: ovMsg });
     }
-    if (!back.wirelessOk && wireless.watts > 0) {
-      var msgW = 'تعارض فيزيائي: الظهر المعدني يمنع الشحن اللاسلكي (' + wireless.watts + 'W)! ألغِ الشحن اللاسلكي أو غيّر خامة الظهر.';
-      hardConflicts.push(msgW);
-      flags.push({ level: 'danger', text: msgW });
+    if (hw.wirelessCharging && !back.wirelessOk) {
+      var wlMsg = 'تعارض فيزيائي: لا يمكن تفعيل الشحن اللاسلكي مع ظهر معدني (ألمنيوم كامل)!';
+      flags.push({ level: 'danger', text: wlMsg });
+      conflicts.push({ code: 'WIRELESS_METAL_BLOCK', text: wlMsg });
     }
-    if (cooling.blocksIp68 && ipRating.id === 'ip68') {
-      var msgFan = 'تعارض هندسي: فتحات المروحة النشطة تمنع شهادة الغمر بالماء IP68! اختر غرفة بخاري أو خفّض المقاومة إلى IP54.';
-      hardConflicts.push(msgFan);
-      flags.push({ level: 'danger', text: msgFan });
+    if (ipRating.id === 'ip68' && cooling.blocksIP68) {
+      var ipMsg = 'تعارض هندسي: فتحات المروحة التوربينية تمنع الحصول على معيار مقاومة الماء IP68!';
+      flags.push({ level: 'danger', text: ipMsg });
+      conflicts.push({ code: 'FAN_IP68_BLOCK', text: ipMsg });
     }
-    if (rigidityScore < 48) {
-      flags.push({ level: 'danger', text: 'خطر انكسار (BEND_SNAP): صلابة الهيكل ضعيفة جداً (' + rigidityScore + '/100).' });
+    if (rigidityScore < 52) {
+      flags.push({ level: 'danger', text: 'خطر انكسار (BEND_SNAP): الهيكل نحيف جداً على هذه الخامة! زد السمك أو قوِّ الإطار.' });
     }
-    if (thermalStabilityPct < 74) {
-      flags.push({ level: 'danger', text: 'اختناق حراري (THROTTLE_OVEN): استقرار المعالج هبط إلى ' + thermalStabilityPct + '%! رقِّ نظام التبريد أو خامة التشتيت.' });
+    if (stabilityPct < 72) {
+      flags.push({ level: 'danger', text: 'اختناق حراري حاد (THROTTLE_OVEN): استقرار المعالج يهبط إلى ' + stabilityPct + '%! رقّ نظام التبريد أو خامة الظهر.' });
     }
-    if (display.type === 'LCD' && soc.perfScore >= 85) {
-      flags.push({ level: 'warn', text: 'تفاوت مواصفات (SPEC_MISMATCH): معالج رائد مع شاشة LCD سميكة سيثير سخرية المراجعين!' });
+    if (soc.tier === 'flagship' && display.type === 'LCD') {
+      flags.push({ level: 'warn', text: 'عدم توازن (SPEC_MISMATCH): معالج رائد مع شاشة LCD رخيصة سيثير انتقاد المراجعين.' });
     }
-    if (bumpMm >= 3.6 && island.id !== 'visor_bar') {
-      flags.push({ level: 'warn', text: 'بروز كاميرا كبير (+' + bumpMm + ' مم) بسبب عمق عدسة ' + mainCam.name + '.' });
+    if (bumpMm >= 3.5 && island.id !== 'visor_bar') {
+      flags.push({ level: 'warn', text: 'بروز كاميرا واضح (+' + bumpMm + ' مم): قد يهتز الهاتف على الطاولة ويثقل الأعلى.' });
     }
-    if (totalWeightG >= 232) {
-      flags.push({ level: 'warn', text: 'الهاتف ثقيل (' + totalWeightG + ' غرام) مما يخفض راحة الاستخدام بيد واحدة.' });
+    if (estTotalWeightG >= 232) {
+      flags.push({ level: 'warn', text: 'وزن ثقيل (' + estTotalWeightG + ' غرام): سينخفض تقييم راحة اليد في الاستخدام الطويل.' });
     }
     if (flags.length === 0) {
-      flags.push({ level: 'good', text: 'هندسة داخلية وخارجية متوازنة تماماً! لا توجد أي تعارضات فيزيائية.' });
+      flags.push({ level: 'good', text: 'توازن هندسي ممتاز! المساحة الداخلية (' + spaceUsagePct + '%) والتبريد والمتانة ضمن النطاق المثالي.' });
     }
 
     return {
-      // الحجم والتوزيع
+      // أبعاد ومساحة
       extVolCm3: Number(extVolCm3.toFixed(1)),
       usableVolCm3: Number(usableVolCm3.toFixed(1)),
       usedVolCm3: Number(usedVolCm3.toFixed(1)),
       freeVolCm3: Number(freeVolCm3.toFixed(1)),
-      volumeFillPct: Number(volumeFillPct.toFixed(1)),
+      spaceUsagePct: spaceUsagePct,
       isOvercrowded: isOvercrowded,
-      maxFitBatteryMah: maxFitBatteryMah,
-      maxBatteryEstMah: maxFitBatteryMah,
-      volBreakdown: {
-        board: Number(boardVolCm3.toFixed(1)),
-        soc: Number(socVolCm3.toFixed(1)),
-        cam: Number(camVolCm3.toFixed(1)),
-        cool: Number(coolVolCm3.toFixed(1)),
-        bat: Number(batVolCm3.toFixed(1)),
-        extra: Number(extraVolCm3.toFixed(1))
+      volumeBreakdown: {
+        board: Number(volBoard.toFixed(1)),
+        socMem: Number(volSoCMem.toFixed(1)),
+        cameras: Number(volCameras.toFixed(1)),
+        cooling: Number(volCooling.toFixed(1)),
+        battery: Number(volBattery.toFixed(1)),
+        other: Number((volAudioMotor + volMisc).toFixed(1))
       },
-      // الوزن والأبعاد
-      estTotalWeightG: totalWeightG,
-      totalWeightG: totalWeightG,
-      bumpMm: bumpMm,
-      screenInches: screenInches,
-      screenRatio: screenRatio,
+      // بطارية وطاقة
+      batteryMah: hw.batteryMah,
+      maxBatteryEstMah: maxBatteryEstMah,
+      sotDailyHours: sotDailyHours,
+      sotGamingHours: sotGamingHours,
+      chargeFullMinutes: chargeFullMinutes,
+      enduranceScore: enduranceScore,
       wirelessSupported: back.wirelessOk,
-      // الأداء والفيزياء
-      peakPerfScore: peakPerfScore,
-      sustainedPerfScore: sustainedPerfScore,
-      thermalStabilityPct: thermalStabilityPct,
-      peakSurfaceTempC: peakSurfaceTempC,
+      // حرارة وأداء
       qGenW: Number(qGen.toFixed(1)),
       qDissW: Number(qDiss.toFixed(1)),
-      sotHours: sotHours,
-      batteryScore: batteryScore,
-      cameraScore: cameraScore,
-      displayScore: displayScore,
-      rigidityScore: rigidityScore,
+      thermalRatio: thermalRatio,
+      stabilityPct: stabilityPct,
+      socPeakTempC: socPeakTempC,
+      skinTempC: skinTempC,
       thermalConductScore: thermalConductScore,
+      peakPerfScore: peakPerfScore,
+      sustainedPerfScore: sustainedPerfScore,
+      // كاميرا وشاشة
+      bumpMm: bumpMm,
+      cameraScore: cameraScore,
+      displayScore: display.displayScore,
+      screenInches: screenInches,
+      screenRatio: screenRatio,
+      // وزن ومتانة وتصميم
+      chassisWeightG: Math.round(chassisWeightG),
+      estTotalWeightG: estTotalWeightG,
+      rigidityScore: rigidityScore,
       ergonomicsScore: ergonomicsScore,
       designAppeal: designAppeal,
-      // التكلفة
+      // تكلفة BOM
       chassisCost: chassisCost,
       hardwareCost: hardwareCost,
       totalBomCost: totalBomCost,
-      // التحذيرات والتعارضات
-      hardConflicts: hardConflicts,
-      flags: flags
+      // تحذيرات وتعارضات
+      flags: flags,
+      conflicts: conflicts,
+      hasBlockingConflict: conflicts.length > 0
     };
   }
 
-  function evaluateChassis(design, specialtyId) {
-    return evaluateFullPhone(design, PW.State.createDefaultHardware(), specialtyId);
-  }
-
   PW.Physics = {
-    evaluateFullPhone: evaluateFullPhone,
-    evaluateChassis: evaluateChassis
+    normalizeHardware: normalizeHardware,
+    evaluateChassis: evaluateChassis,
+    evaluateFullPhone: evaluateFullPhone
   };
 })(window.PW = window.PW || {});
