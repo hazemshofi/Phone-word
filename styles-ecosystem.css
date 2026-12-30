@@ -1,0 +1,181 @@
+/* =========================================================
+   واجهة النظام البيئي والملحقات الذكية (Ecosystem — Batch 17B-1)
+   ========================================================= */
+
+/* شريط التبويبات الفرعية داخل السوق (6 تبويبات متجاوبة: 3×2 على الجوال و6×1 على الشاشات الأكبر) */
+.market-subtabs.cols-6 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.market-subtabs.cols-6 .market-subtab-btn {
+  padding: 8px 4px;
+  font-size: 0.74rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (min-width: 720px) {
+  .market-subtabs.cols-6 {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .market-subtabs.cols-6 .market-subtab-btn {
+    flex-direction: row;
+    padding: 9px 5px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+}
+
+/* شريط حالة المنظومة المتكاملة (Walled Garden) */
+.eco-garden-banner {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eco-garden-banner.unlocked {
+  background: linear-gradient(135deg, rgba(52, 211, 153, 0.18), rgba(56, 189, 248, 0.15));
+  border: 2px solid var(--success);
+}
+
+.eco-garden-dots {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+@media (min-width: 560px) {
+  .eco-garden-dots {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.eco-garden-slot {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.eco-garden-slot.filled {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: var(--success-soft);
+  color: var(--text-primary);
+}
+
+/* بطاقة مشروع التطوير الجاري للنظام البيئي */
+.eco-active-card {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), var(--bg-card) 65%);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* شبكة المنتجات النشطة المملوكة */
+.eco-owned-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+@media (min-width: 620px) {
+  .eco-owned-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.eco-owned-card {
+  background: linear-gradient(155deg, rgba(52, 211, 153, 0.10), var(--bg-card) 55%);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  border-right: 4px solid var(--success);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* شبكة كتالوج الـ 12 منتجاً */
+.eco-catalog-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+@media (min-width: 660px) {
+  .eco-catalog-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.eco-prod-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: var(--shadow-card);
+}
+
+.eco-prod-card.owned {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: linear-gradient(180deg, var(--success-soft), var(--bg-card) 44%);
+}
+
+.eco-prod-card.developing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.eco-prod-card.locked {
+  opacity: 0.74;
+}
+
+.eco-synergy-strip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 0.74rem;
+  color: var(--accent);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+/* ترقية شبكة التدفق الأسبوعي في تبويب المالية لـ 6 عناصر */
+.burn-breakdown-grid.cols-fin-6 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 600px) {
+  .burn-breakdown-grid.cols-fin-6 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 820px) {
+  .burn-breakdown-grid.cols-fin-6 {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}

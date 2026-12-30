@@ -1,6 +1,5 @@
 /* =========================================================
-   محرك مختبر الاختبارات الفيزيائية والبرمجية والصوتية (Batch 7A)
-   6 اختبارات متكاملة + رادار الوسوم الشامل
+   محرك مختبر الاختبارات الشامل (Batch 16A: 6 اختبارات + اختبار المفصلة والطي السابع)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -202,9 +201,6 @@
     };
   }
 
-  /* ---------------------------------------------------------
-     6. اختبار الصوتيات وحجرة الرنين والاهتزاز الخطي (NEW IN BATCH 7A)
-     --------------------------------------------------------- */
   function runAudioHapticsTest(project, metrics) {
     var au = PW.Physics.normalizeAudio(project.audio);
     var sp = PW.AudioParts.getSpeaker(au.speakerId);
@@ -216,30 +212,68 @@
     var note = 'نظام «' + sp.name + '» مع «' + ch.name + '» يعطي علوّاً ' + metrics.loudnessDb + ' dB وعمق Bass ' + metrics.bassDepthScore + '/100، واستجابة اهتزاز ' + hp.responseMs + 'ms.';
 
     if (metrics.audioScore < 45) {
-      verdict = 'fail';
-      verdictLabel = 'صوت حاد وضعيف (Tinny Audio)';
-      note = 'السماعة الأحادية أو حجرة الرنين المصغّرة تجعل الصوت باهتاً ومشوشاً عند العلو الكامل! وسّع حجرة الرنين أو انتقل للستيريو.';
+      verdict = 'fail'; verdictLabel = 'صوت حاد وضعيف (Tinny Audio)';
+      note = 'السماعة الأحادية أو حجرة الرنين المصغّرة تجعل الصوت باهتاً ومشوشاً! وسّع حجرة الرنين أو انتقل للستيريو.';
     } else if (hp.isCheapBuzzer && metrics.totalBomCost >= 220) {
-      verdict = 'warn';
-      verdictLabel = 'محرك اهتزاز رخيص لا يليق بالهاتف';
+      verdict = 'warn'; verdictLabel = 'محرك اهتزاز رخيص لا يليق بالهاتف';
       note = 'الصوت جيد (' + metrics.audioScore + '/100) لكن محرك ERM البطيء (' + hp.responseMs + 'ms) يفسد الإحساس اليومي.';
     } else if (metrics.audioScore >= 86 && metrics.hapticsScore >= 88) {
       verdictLabel = 'تجربة سينمائية ولمسية خارقة!';
-      note = 'مزيج مذهل من الصوت المحيطي (' + metrics.loudnessDb + ' dB) واهتزاز خطي فوري (' + hp.responseMs + 'ms) سيبهر المراجعين!';
+      note = 'مزيج مذهل من الصوت المحيطي (' + metrics.loudnessDb + ' dB) واهتزاز خطي فوري (' + hp.responseMs + 'ms)!';
     }
 
     return {
-      speakerName: sp.name,
-      chamberName: ch.name,
-      hapticName: hp.name,
-      audioScore: metrics.audioScore,
-      bassDepthScore: metrics.bassDepthScore,
-      loudnessDb: metrics.loudnessDb,
-      micScore: metrics.micScore,
-      hapticsScore: metrics.hapticsScore,
-      hapticResponseMs: hp.responseMs,
-      hasHeadphoneJack: au.headphoneJack,
-      hasAcousticaSeal: metrics.hasAcousticaSeal,
+      speakerName: sp.name, chamberName: ch.name, hapticName: hp.name,
+      audioScore: metrics.audioScore, bassDepthScore: metrics.bassDepthScore, loudnessDb: metrics.loudnessDb,
+      micScore: metrics.micScore, hapticsScore: metrics.hapticsScore, hapticResponseMs: hp.responseMs,
+      hasHeadphoneJack: au.headphoneJack, hasAcousticaSeal: metrics.hasAcousticaSeal,
+      verdict: verdict, verdictLabel: verdictLabel, note: note
+    };
+  }
+
+  /* ---------------------------------------------------------
+     7. اختبار المفصلة والتجعد والطي المتكرر (NEW IN BATCH 16A)
+     --------------------------------------------------------- */
+  function runFoldableTest(project, metrics) {
+    if (!metrics.isFoldable || !PW.FoldablesData) return null;
+    var fl = PW.Physics.normalizeFoldable(project.foldable);
+    var hinge = PW.FoldablesData.getHinge(fl.hingeId);
+    var utg = PW.FoldablesData.getUtg(fl.utgId);
+    var cover = PW.FoldablesData.getCoverDisplay(fl.coverDisplayId);
+
+    var verdict = 'pass';
+    var verdictLabel = 'مفصلة متقنة وتجعد شبه مخفي';
+    var note = 'صمدت مفصلة «' + hinge.name + '» مع «' + utg.name + '» حتى ' + metrics.foldCyclesK + ' ألف طية مع درجة إخفاء تجعد ' + metrics.creaseScore + '/100.';
+
+    if (metrics.creaseScore < 55 || metrics.hingeDurabilityScore < 55) {
+      verdict = 'fail';
+      verdictLabel = 'تجعد فاضح أو مفصلة هشة!';
+      note = 'تحذير CREASE_GATE: يظهر خط طي عميق بالمنتصف (' + metrics.creaseScore + '/100) مع عمر ' + metrics.foldCyclesK + 'K طية فقط؛ رقّ المفصلة أو زجاج UTG!';
+    } else if (hinge.gapMm > 0 || metrics.creaseScore < 75) {
+      verdict = 'warn';
+      verdictLabel = 'فجوة طي أو تجعد ملحوظ';
+      note = hinge.gapMm > 0
+        ? 'تترك المفصلة فجوة ' + hinge.gapMm + ' مم عند الإغلاق مما يسمح بدخول الغبار؛ مفصلة قطرة الماء ستلغيها.'
+        : 'متانة جيدة (' + metrics.foldCyclesK + 'K طية) مع تجعد خفيف ملموس تحت الإصبع.';
+    } else if (metrics.creaseScore >= 88 && metrics.foldCyclesK >= 400) {
+      verdictLabel = 'معجزة طي بلا تجعد (Zero-Crease)!';
+      note = 'إغلاق صفري الفجوة ومتانة خارقة (' + metrics.foldCyclesK + 'K طية) مع شاشة غلاف ' + metrics.coverScreenInches + '"!';
+    }
+
+    return {
+      formFactor: metrics.formFactor,
+      formFactorName: metrics.formFactorName,
+      hingeName: hinge.name,
+      utgName: utg.name,
+      coverName: cover.name,
+      foldCyclesK: metrics.foldCyclesK,
+      creaseScore: metrics.creaseScore,
+      hingeDurabilityScore: metrics.hingeDurabilityScore,
+      hingeGapMm: hinge.gapMm,
+      foldedThicknessMm: metrics.foldedThicknessMm,
+      unfoldedThicknessMm: metrics.unfoldedThicknessMm,
+      innerScreenInches: metrics.screenInches,
+      coverScreenInches: metrics.coverScreenInches,
       verdict: verdict,
       verdictLabel: verdictLabel,
       note: note
@@ -261,80 +295,44 @@
     }
 
     // وسوم سلبية
-    if (tests.thermal.finalStabilityPct < 72) {
-      tags.push({ code: 'THROTTLE_OVEN', type: 'negative', label: 'فرن حراري (THROTTLE_OVEN)', detail: 'اختناق حراري يخفض الأداء إلى ' + tests.thermal.finalStabilityPct + '%.' });
-    }
-    if (tests.bend.rigidityScore < 52) {
-      tags.push({ code: 'BEND_SNAP', type: 'negative', label: 'خطر انكسار (BEND_SNAP)', detail: 'ينكسر الهاتف في اختبار الانحناء عند ' + tests.bend.maxForceN + 'N.' });
-    }
-    if (metrics.bugRiskPct >= 28) {
-      tags.push({ code: 'BUGGY_LAUNCH', type: 'negative', label: 'أخطاء برمجية (BUGGY_LAUNCH)', detail: 'نسبة الأعطال ' + metrics.bugRiskPct + '%؛ يحتاج QA أعلى أو تحديث OTA!' });
-    }
-    if (metrics.osProfileId === 'ad_heavy_ui') {
-      tags.push({ code: 'BLOATWARE_DRAG', type: 'negative', label: 'إعلانات وثقل نظام (BLOATWARE_DRAG)', detail: 'الواجهة الإعلانية تضعف السلاسة وتُغضب شريحة الفخامة.' });
-    }
-    if (metrics.freeRamGb < 2.2) {
-      tags.push({ code: 'RAM_CHOKE', type: 'negative', label: 'اختناق رام (RAM_CHOKE)', detail: 'يتبقى ' + metrics.freeRamGb + 'GB فقط للتطبيقات.' });
-    }
-    if (metrics.audioScore < 45) {
-      tags.push({ code: 'TINNY_AUDIO', type: 'negative', label: 'صوت باهت وحاد (TINNY_AUDIO)', detail: 'جودة السماعة وحجرة الرنين (' + metrics.audioScore + '/100) ضعيفة جداً.' });
-    }
-    if (metrics.isCheapBuzzer && metrics.totalBomCost >= 220) {
-      tags.push({ code: 'CHEAP_BUZZER', type: 'negative', label: 'اهتزاز رخيص (CHEAP_BUZZER)', detail: 'محرك ERM يقلل من هيبة الهاتف في الاستخدام اليومي.' });
-    }
-    if ((soc.tier === 'flagship' && disp.type === 'LCD') || (soc.tier === 'budget' && mainCam.id === 'solaris_1inch')) {
-      tags.push({ code: 'SPEC_MISMATCH', type: 'negative', label: 'توليفة غير متوازنة (SPEC_MISMATCH)', detail: 'تفاوت حاد بين فئة المعالج وبقية القطع.' });
-    }
-    if (metrics.bumpMm >= 3.5 && island.id !== 'visor_bar') {
-      tags.push({ code: 'WOBBLE_BUMP', type: 'negative', label: 'بروز مهتز (WOBBLE_BUMP)', detail: 'بروز الكاميرا +' + metrics.bumpMm + ' مم يسبب اهتزازاً وثقلاً علوياً.' });
-    }
-    if (tests.battery.sotDaily < 5.8) {
-      tags.push({ code: 'BATTERY_DRAIN', type: 'negative', label: 'استنزاف سريع (BATTERY_DRAIN)', detail: 'عمر الشاشة اليومي ' + tests.battery.sotDaily + ' ساعة فقط.' });
-    }
-    if (tests.optics.marketingTrap) {
-      tags.push({ code: 'MP_TRAP', type: 'negative', label: 'فخ الميجابكسل (MP_TRAP)', detail: 'ميجابكسل مرتفع على حساس متوسط بلا OIS.' });
-    }
-    if (metrics.estTotalWeightG >= 235) {
-      tags.push({ code: 'HEAVY_BRICK', type: 'negative', label: 'وزن ثقيل (HEAVY_BRICK)', detail: 'الوزن ' + metrics.estTotalWeightG + ' غرام يرهق اليد.' });
-    }
+    if (tests.thermal.finalStabilityPct < 72) tags.push({ code: 'THROTTLE_OVEN', type: 'negative', label: 'فرن حراري (THROTTLE_OVEN)', detail: 'اختناق حراري يخفض الأداء إلى ' + tests.thermal.finalStabilityPct + '%.' });
+    if (tests.bend.rigidityScore < 52) tags.push({ code: 'BEND_SNAP', type: 'negative', label: 'خطر انكسار (BEND_SNAP)', detail: 'ينكسر الهاتف في اختبار الانحناء عند ' + tests.bend.maxForceN + 'N.' });
+    if (metrics.bugRiskPct >= 28) tags.push({ code: 'BUGGY_LAUNCH', type: 'negative', label: 'أخطاء برمجية (BUGGY_LAUNCH)', detail: 'نسبة الأعطال ' + metrics.bugRiskPct + '%؛ يحتاج QA أعلى أو تحديث OTA!' });
+    if (metrics.osProfileId === 'ad_heavy_ui') tags.push({ code: 'BLOATWARE_DRAG', type: 'negative', label: 'إعلانات وثقل نظام (BLOATWARE_DRAG)', detail: 'الواجهة الإعلانية تضعف السلاسة وتُغضب شريحة الفخامة.' });
+    if (metrics.freeRamGb < 2.2) tags.push({ code: 'RAM_CHOKE', type: 'negative', label: 'اختناق رام (RAM_CHOKE)', detail: 'يتبقى ' + metrics.freeRamGb + 'GB فقط للتطبيقات.' });
+    if (metrics.audioScore < 45) tags.push({ code: 'TINNY_AUDIO', type: 'negative', label: 'صوت باهت وحاد (TINNY_AUDIO)', detail: 'جودة السماعة وحجرة الرنين (' + metrics.audioScore + '/100) ضعيفة جداً.' });
+    if (metrics.isCheapBuzzer && metrics.totalBomCost >= 220) tags.push({ code: 'CHEAP_BUZZER', type: 'negative', label: 'اهتزاز رخيص (CHEAP_BUZZER)', detail: 'محرك ERM يقلل من هيبة الهاتف في الاستخدام اليومي.' });
+    if ((soc.tier === 'flagship' && disp.type === 'LCD') || (soc.tier === 'budget' && mainCam.id === 'solaris_1inch')) tags.push({ code: 'SPEC_MISMATCH', type: 'negative', label: 'توليفة غير متوازنة (SPEC_MISMATCH)', detail: 'تفاوت حاد بين فئة المعالج وبقية القطع.' });
+    if (metrics.bumpMm >= 3.5 && island.id !== 'visor_bar') tags.push({ code: 'WOBBLE_BUMP', type: 'negative', label: 'بروز مهتز (WOBBLE_BUMP)', detail: 'بروز الكاميرا +' + metrics.bumpMm + ' مم يسبب اهتزازاً وثقلاً علوياً.' });
+    if (tests.battery.sotDaily < 5.8) tags.push({ code: 'BATTERY_DRAIN', type: 'negative', label: 'استنزاف سريع (BATTERY_DRAIN)', detail: 'عمر الشاشة اليومي ' + tests.battery.sotDaily + ' ساعة فقط.' });
+    if (tests.optics.marketingTrap) tags.push({ code: 'MP_TRAP', type: 'negative', label: 'فخ الميجابكسل (MP_TRAP)', detail: 'ميجابكسل مرتفع على حساس متوسط بلا OIS.' });
+    if (metrics.estTotalWeightG >= (metrics.formFactor === 'fold' ? 275 : 235)) tags.push({ code: 'HEAVY_BRICK', type: 'negative', label: 'وزن ثقيل (HEAVY_BRICK)', detail: 'الوزن ' + metrics.estTotalWeightG + ' غرام يرهق اليد.' });
+
+    // وسوم القابل للطي السلبية (Batch 16A)
+    if (metrics.isFoldable && metrics.creaseScore < 55) tags.push({ code: 'CREASE_GATE', type: 'negative', label: 'تجعد فاضح (CREASE_GATE)', detail: 'خط طي عميق بالمنتصف (' + metrics.creaseScore + '/100) يفسد تجربة الشاشة المرنة.' });
+    if (metrics.isFoldable && metrics.hingeDurabilityScore < 58) tags.push({ code: 'HINGE_FRAGILE', type: 'negative', label: 'مفصلة هشة (HINGE_FRAGILE)', detail: 'تصمد ' + metrics.foldCyclesK + 'K طية فقط؛ عرضة للأعطال المبكرة.' });
+    if (metrics.isFoldable && metrics.hingeGapMm > 0) tags.push({ code: 'FOLD_GAP', type: 'negative', label: 'فجوة عند الطي (FOLD_GAP)', detail: 'فراغ ' + metrics.hingeGapMm + ' مم بين نصفي الشاشة يسمح بدخول الغبار.' });
 
     // وسوم إيجابية
-    if (tests.thermal.finalStabilityPct >= 92 && (soc.tier === 'flagship' || soc.tier === 'upper_mid')) {
-      tags.push({ code: 'ICE_COOL', type: 'positive', label: 'ثبات جليدي (ICE_COOL)', detail: 'أداء رائد بثبات ' + tests.thermal.finalStabilityPct + '% بلا اختناق!' });
-    }
-    if (d.thicknessMm <= 8.2 && hw.batteryMah >= 5800) {
-      tags.push({ code: 'SLIM_BATTERY_MAGIC', type: 'positive', label: 'معجزة نحافة وبطارية (SLIM_BATTERY_MAGIC)', detail: hw.batteryMah + 'mAh داخل هيكل بسُمك ' + d.thicknessMm.toFixed(1) + ' مم!' });
-    }
-    if (metrics.uxScore >= 88 && metrics.bugRiskPct <= 10) {
-      tags.push({ code: 'SILKY_OS', type: 'positive', label: 'نظام حريري (SILKY_OS)', detail: 'سلاسة ' + metrics.uxScore + '/100 وخلوّ شبه تام من الأخطاء.' });
-    }
-    if (metrics.audioScore >= 86 && metrics.bassDepthScore >= 78) {
-      tags.push({ code: 'CINEMA_SOUND', type: 'positive', label: 'صوت سينمائي (CINEMA_SOUND)', detail: 'ستيريو قوي (' + metrics.loudnessDb + ' dB) مع Bass عميق بفضل حجرة الرنين!' });
-    }
-    if (metrics.hapticsScore >= 90) {
-      tags.push({ code: 'TACTILE_BLISS', type: 'positive', label: 'اهتزاز خطي فائق (TACTILE_BLISS)', detail: 'استجابة فورية (' + metrics.hapticResponseMs + 'ms) ترفع متعة اللمس واللعب.' });
-    }
-    if (metrics.micScore >= 90) {
-      tags.push({ code: 'STUDIO_MICS', type: 'positive', label: 'ميكروفونات استوديو (STUDIO_MICS)', detail: 'تسجيل صوتي احترافي وعزل ضوضاء فائق لصنّاع المحتوى.' });
-    }
-    if (metrics.hasHeadphoneJack) {
-      tags.push({ code: 'HEADPHONE_JACK_HERO', type: 'positive', label: 'منفذ سماعات 3.5mm (HEADPHONE_JACK_HERO)', detail: 'ميزة محبوبة جداً لعشاق الألعاب والصوت السلكي بدون تأخير!' });
-    }
-    if (metrics.softwareCameraRescue && tests.optics.nightScore >= 72) {
-      tags.push({ code: 'SOFTWARE_RESCUE', type: 'positive', label: 'إنقاذ برمجي للكاميرا (SOFTWARE_RESCUE)', detail: 'خوارزميات السوفتوير رفعت حساساً متوسطاً إلى ' + tests.optics.nightScore + '/100 ليلاً!' });
-    }
-    if (tests.bend.rigidityScore >= 90) {
-      tags.push({ code: 'TANK_BUILD', type: 'positive', label: 'صلابة فولاذية (TANK_BUILD)', detail: 'يتحمل ضغط ' + tests.bend.maxForceN + ' نيوتن بثبات مذهل.' });
-    }
-    if (tests.optics.nightScore >= 85) {
-      tags.push({ code: 'NIGHT_KING', type: 'positive', label: 'ملك التصوير الليلي (NIGHT_KING)', detail: 'تفوق بصري ليلي بدرجة ' + tests.optics.nightScore + '/100.' });
-    }
-    if (tests.optics.wobbleFree) {
-      tags.push({ code: 'ZERO_WOBBLE', type: 'positive', label: 'ثبات كامل (ZERO_WOBBLE)', detail: 'لا يهتز الهاتف أبداً عند وضعه على الطاولة.' });
-    }
-    if (metrics.ergonomicsScore >= 85 && metrics.estTotalWeightG <= 185) {
-      tags.push({ code: 'FEATHER_COMFORT', type: 'positive', label: 'راحة ريشية (FEATHER_COMFORT)', detail: 'وزن خفيف (' + metrics.estTotalWeightG + 'g) ومسكة مريحة بيد واحدة.' });
-    }
+    if (metrics.isCustomSoC) tags.push({ code: 'CUSTOM_SILICON', type: 'positive', label: 'سيليكون خاص (CUSTOM_SILICON)', detail: 'يعمل بمعالج شركتك «' + metrics.customSoCName + '» بتكامل بطارية وسلاسة فريد!' });
+    if (tests.thermal.finalStabilityPct >= 92 && (soc.tier === 'flagship' || soc.tier === 'upper_mid')) tags.push({ code: 'ICE_COOL', type: 'positive', label: 'ثبات جليدي (ICE_COOL)', detail: 'أداء رائد بثبات ' + tests.thermal.finalStabilityPct + '% بلا اختناق!' });
+    if (!metrics.isFoldable && d.thicknessMm <= 8.2 && hw.batteryMah >= 5800) tags.push({ code: 'SLIM_BATTERY_MAGIC', type: 'positive', label: 'معجزة نحافة وبطارية (SLIM_BATTERY_MAGIC)', detail: hw.batteryMah + 'mAh داخل هيكل بسُمك ' + d.thicknessMm.toFixed(1) + ' مم!' });
+    if (metrics.uxScore >= 88 && metrics.bugRiskPct <= 10) tags.push({ code: 'SILKY_OS', type: 'positive', label: 'نظام حريري (SILKY_OS)', detail: 'سلاسة ' + metrics.uxScore + '/100 وخلوّ شبه تام من الأخطاء.' });
+    if (metrics.audioScore >= 86 && metrics.bassDepthScore >= 78) tags.push({ code: 'CINEMA_SOUND', type: 'positive', label: 'صوت سينمائي (CINEMA_SOUND)', detail: 'ستيريو قوي (' + metrics.loudnessDb + ' dB) مع Bass عميق!' });
+    if (metrics.hapticsScore >= 90) tags.push({ code: 'TACTILE_BLISS', type: 'positive', label: 'اهتزاز خطي فائق (TACTILE_BLISS)', detail: 'استجابة فورية (' + metrics.hapticResponseMs + 'ms) ترفع متعة اللمس واللعب.' });
+    if (metrics.micScore >= 90) tags.push({ code: 'STUDIO_MICS', type: 'positive', label: 'ميكروفونات استوديو (STUDIO_MICS)', detail: 'تسجيل صوتي احترافي وعزل ضوضاء فائق لصنّاع المحتوى.' });
+    if (metrics.hasHeadphoneJack) tags.push({ code: 'HEADPHONE_JACK_HERO', type: 'positive', label: 'منفذ سماعات 3.5mm (HEADPHONE_JACK_HERO)', detail: 'ميزة محبوبة جداً لعشاق الألعاب والصوت السلكي!' });
+    if (metrics.softwareCameraRescue && tests.optics.nightScore >= 72) tags.push({ code: 'SOFTWARE_RESCUE', type: 'positive', label: 'إنقاذ برمجي للكاميرا (SOFTWARE_RESCUE)', detail: 'خوارزميات السوفتوير رفعت حساساً متوسطاً إلى ' + tests.optics.nightScore + '/100 ليلاً!' });
+    if (tests.bend.rigidityScore >= 90) tags.push({ code: 'TANK_BUILD', type: 'positive', label: 'صلابة فولاذية (TANK_BUILD)', detail: 'يتحمل ضغط ' + tests.bend.maxForceN + ' نيوتن بثبات مذهل.' });
+    if (tests.optics.nightScore >= 85) tags.push({ code: 'NIGHT_KING', type: 'positive', label: 'ملك التصوير الليلي (NIGHT_KING)', detail: 'تفوق بصري ليلي بدرجة ' + tests.optics.nightScore + '/100.' });
+    if (tests.optics.wobbleFree) tags.push({ code: 'ZERO_WOBBLE', type: 'positive', label: 'ثبات كامل (ZERO_WOBBLE)', detail: 'لا يهتز الهاتف أبداً عند وضعه على الطاولة.' });
+    if (metrics.ergonomicsScore >= 85 && metrics.estTotalWeightG <= 185) tags.push({ code: 'FEATHER_COMFORT', type: 'positive', label: 'راحة ريشية (FEATHER_COMFORT)', detail: 'وزن خفيف (' + metrics.estTotalWeightG + 'g) ومسكة مريحة بيد واحدة.' });
+
+    // وسوم القابل للطي الإيجابية (Batch 16A)
+    if (metrics.isFoldable && metrics.creaseScore >= 88 && metrics.hingeGapMm === 0) tags.push({ code: 'INVISIBLE_CREASE', type: 'positive', label: 'شاشة بلا تجعد (INVISIBLE_CREASE)', detail: 'إغلاق صفري الفجوة مع إخفاء مذهل لخط الطي (' + metrics.creaseScore + '/100)!' });
+    if (metrics.isFoldable && metrics.foldCyclesK >= 450) tags.push({ code: 'IRON_HINGE', type: 'positive', label: 'مفصلة فولاذية (IRON_HINGE)', detail: 'صمود خارق حتى ' + metrics.foldCyclesK + 'K طية متواصلة!' });
+    if (metrics.formFactor === 'flip' && metrics.ergonomicsScore >= 82) tags.push({ code: 'POCKET_FLIP_GEM', type: 'positive', label: 'جوهرة الجيب (POCKET_FLIP_GEM)', detail: 'تصميم صدفي فائق الأناقة والراحة داخل الجيب.' });
+    if (metrics.formFactor === 'fold' && metrics.screenInches >= 7.5 && metrics.uxScore >= 80) tags.push({ code: 'TABLET_POWERHOUSE', type: 'positive', label: 'لوحي الجيب الخارق (TABLET_POWERHOUSE)', detail: 'شاشة داخلية ' + metrics.screenInches + '" لتعدد المهام والألعاب الاحترافية!' });
 
     return tags;
   }
@@ -347,8 +345,9 @@
     var optics = runOpticsTest(project, metrics);
     var software = runSoftwareTest(project, metrics);
     var audio = runAudioHapticsTest(project, metrics);
+    var foldable = runFoldableTest(project, metrics);
 
-    var tests = { thermal: thermal, bend: bend, battery: battery, optics: optics, software: software, audio: audio };
+    var tests = { thermal: thermal, bend: bend, battery: battery, optics: optics, software: software, audio: audio, foldable: foldable };
     var tags = extractPhysicsTags(project, metrics, tests);
 
     var baseScore = (
@@ -362,11 +361,15 @@
       metrics.ergonomicsScore * 0.07
     );
 
+    if (metrics.isFoldable && foldable) {
+      baseScore = baseScore * 0.86 + (metrics.creaseScore * 0.55 + metrics.hingeDurabilityScore * 0.45) * 0.14;
+    }
+
     var penalty = 0;
     var blockers = 0;
     for (var i = 0; i < tags.length; i++) {
       if (tags[i].type === 'blocker') { penalty += 22; blockers += 1; }
-      else if (tags[i].code === 'BEND_SNAP' || tags[i].code === 'THROTTLE_OVEN' || tags[i].code === 'BUGGY_LAUNCH') { penalty += 13; }
+      else if (tags[i].code === 'BEND_SNAP' || tags[i].code === 'THROTTLE_OVEN' || tags[i].code === 'BUGGY_LAUNCH' || tags[i].code === 'CREASE_GATE') { penalty += 12; }
       else if (tags[i].type === 'negative') { penalty += 4.5; }
       else if (tags[i].type === 'positive') { baseScore += 1.8; }
     }
@@ -385,6 +388,7 @@
       optics: optics,
       software: software,
       audio: audio,
+      foldable: foldable,
       tags: tags,
       bomCost: metrics.totalBomCost,
       weightG: metrics.estTotalWeightG,
@@ -399,6 +403,7 @@
     runOpticsTest: runOpticsTest,
     runSoftwareTest: runSoftwareTest,
     runAudioHapticsTest: runAudioHapticsTest,
+    runFoldableTest: runFoldableTest,
     runAllTests: runAllTests
   };
 })(window.PW = window.PW || {});

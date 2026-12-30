@@ -1,16 +1,12 @@
 /* =========================================================
-   واجهة مختبر الاختبارات الفيزيائية والبرمجية والصوتية (Batch 7B)
+   واجهة مختبر الاختبارات الشامل (Batch 16B-1: + البطاقة السابعة للطي والمفصلة)
    ========================================================= */
 (function (PW) {
   'use strict';
 
   function esc(str) {
     return String(str === null || str === undefined ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function verdictBadge(verdict, label) {
@@ -20,8 +16,7 @@
 
   function renderThermalChartSVG(thermal) {
     var W = 320, H = 138, padL = 28, padR = 12, padT = 14, padB = 24;
-    var plotW = W - padL - padR;
-    var plotH = H - padT - padB;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
     var n = thermal.minutes.length;
 
     function ptX(idx) { return (padL + (idx / (n - 1)) * plotW).toFixed(1); }
@@ -34,8 +29,7 @@
       skinPts.push(ptX(i) + ',' + ptY(thermal.skinTemps[i]));
     }
 
-    var gridLines = '';
-    var marks = [25, 50, 75, 100];
+    var gridLines = '', marks = [25, 50, 75, 100];
     for (var m = 0; m < marks.length; m++) {
       var gy = ptY(marks[m]);
       gridLines += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (W - padR) + '" y2="' + gy + '" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>' +
@@ -64,11 +58,13 @@
 
     var rt = PW.State.getRuntime();
     var report = project.labReport;
+    var isFold = project.formFactor === 'flip' || project.formFactor === 'fold';
+    var testCountLabel = isFold ? '7 اختبارات شاملة (تشمل المفصلة والتجعد)' : '6 اختبارات شاملة + رادار الوسوم';
 
     var headerHtml = '<div class="lab-hero-box">' +
       '<div>' +
-        '<div style="font-weight:800;font-size:0.96rem;">مختبر الاختبارات الشامل (6 اختبارات + رادار الوسوم)</div>' +
-        '<div class="stat-hint">اختبر الحرارة، الانحناء، البطارية، البصريات، النظام QA، والصوتيات والاهتزاز قبل الإطلاق.</div>' +
+        '<div style="font-weight:800;font-size:0.96rem;">مختبر الاختبارات الهندسي (' + testCountLabel + ')</div>' +
+        '<div class="stat-hint">اختبر الحرارة، الانحناء، البطارية، البصريات، النظام، الصوتيات' + (isFold ? '، ودورات طي المفصلة والتجعد' : '') + ' قبل الإطلاق.</div>' +
       '</div>' +
       '<div class="btn-row">' +
         '<button type="button" class="btn btn-primary btn-sm" data-action="lab-run-all"' + (rt.labRunning ? ' disabled' : '') + '>' +
@@ -80,7 +76,7 @@
     if (rt.labRunning) {
       container.innerHTML = headerHtml +
         '<div class="lab-card" style="text-align:center;padding:24px 14px;">' +
-          '<div style="font-weight:800;margin-bottom:8px;">جارٍ فحص الحرارة والانحناء والصوتيات والنظام...</div>' +
+          '<div style="font-weight:800;margin-bottom:8px;">جارٍ فحص الحرارة والانحناء والصوتيات' + (isFold ? ' ودورات طي المفصلة' : '') + '...</div>' +
           '<div class="progress-track"><div class="progress-fill lab-anim-bar" style="width:88%;"></div></div>' +
           '<div class="stat-hint" style="margin-top:8px;">شاهد الهاتف المثبّت في الأعلى بزاوية الأشعة السينية (X-Ray)</div>' +
         '</div>';
@@ -90,7 +86,7 @@
     if (!report) {
       container.innerHTML = headerHtml +
         '<div class="placeholder-box" style="padding:18px 10px;">' +
-          '<div class="stat-hint" style="max-width:420px;">لم يُختبَر هذا التكوين بعد (أو تم تعديل التصميم/العتاد/النظام/الصوتيات منذ آخر فحص). اضغط <strong>تشغيل الفحص الشامل الآن</strong> لإصدار التقرير.</div>' +
+          '<div class="stat-hint" style="max-width:420px;">لم يُختبَر هذا التكوين بعد (أو تم تعديله منذ آخر فحص). اضغط <strong>تشغيل الفحص الشامل الآن</strong> لإصدار التقرير.</div>' +
         '</div>';
       return;
     }
@@ -98,16 +94,12 @@
     var scoreCls = report.overallScore >= 78 ? 'good' : (report.overallScore >= 58 ? 'warn' : 'bad');
     var certStatus = project.stage === 'lab_certified'
       ? '<span class="badge badge-success">شهادة المختبر معتمدة ✓</span>'
-      : (report.canCertify
-          ? '<span class="badge badge-accent">قابل للاعتماد</span>'
-          : '<span class="badge badge-danger">مرفوض — أصلح العوائق القاتلة أولاً</span>');
+      : (report.canCertify ? '<span class="badge badge-accent">قابل للاعتماد</span>' : '<span class="badge badge-danger">مرفوض — أصلح العوائق القاتلة أولاً</span>');
 
     var summaryHtml = '<div class="lab-verdict-banner">' +
       '<div class="lab-score-circle ' + scoreCls + '">' + report.overallScore + '</div>' +
       '<div style="flex:1;min-width:0;">' +
-        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-          '<strong style="font-size:0.95rem;">الدرجة الهندسية والبرمجية والصوتية</strong>' + certStatus +
-        '</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="font-size:0.95rem;">الدرجة الهندسية والبرمجية</strong>' + certStatus + '</div>' +
         '<div class="stat-hint">تكلفة BOM: $' + report.bomCost + ' • الوزن: ' + report.weightG + 'g • امتلاء الداخل: ' + report.spaceUsagePct + '%</div>' +
       '</div>' +
     '</div>';
@@ -172,13 +164,10 @@
       '</div>';
     }
 
-    // 6. بطاقة اختبار الصوتيات والاهتزاز الخطي (NEW IN BATCH 7B)
     var auHtml = '';
     if (report.audio) {
       var au = report.audio;
-      var badgesLine = '';
-      if (au.hasAcousticaSeal) badgesLine += ' <span class="badge badge-accent">ختم Acoustica</span>';
-      if (au.hasHeadphoneJack) badgesLine += ' <span class="badge badge-success">منفذ 3.5mm</span>';
+      var badgesLine = (au.hasAcousticaSeal ? ' <span class="badge badge-accent">ختم Acoustica</span>' : '') + (au.hasHeadphoneJack ? ' <span class="badge badge-success">منفذ 3.5mm</span>' : '');
       auHtml = '<div class="lab-card">' +
         '<div class="lab-card-head"><strong>6. مختبر الصوتيات والاهتزاز الخطي</strong>' + verdictBadge(au.verdict, au.verdictLabel) + '</div>' +
         '<div class="lab-mini-row">' +
@@ -188,6 +177,25 @@
         '</div>' +
         '<div class="stat-hint" style="margin-top:4px;">' + esc(au.speakerName) + ' • ' + esc(au.chamberName) + badgesLine + '</div>' +
         '<div class="lab-note">' + esc(au.note) + '</div>' +
+      '</div>';
+    }
+
+    // 7. البطاقة السابعة: مختبر المفصلة والتجعد والطي المتكرر (NEW IN BATCH 16B-1)
+    var foldHtml = '';
+    if (report.foldable) {
+      var fl = report.foldable;
+      var gapTag = fl.hingeGapMm > 0
+        ? ' <span class="badge badge-warning">فجوة ' + fl.hingeGapMm + ' مم</span>'
+        : ' <span class="badge badge-success">Zero-Gap ✓</span>';
+      foldHtml = '<div class="lab-card fold-lab-card">' +
+        '<div class="lab-card-head"><strong>7. مختبر المفصلة والتجعد والطي المتكرر</strong>' + verdictBadge(fl.verdict, fl.verdictLabel) + '</div>' +
+        '<div class="lab-mini-row">' +
+          '<div class="compact-pill"><span class="compact-pill-label">عمر الطي</span><span class="compact-pill-val">' + fl.foldCyclesK + 'K طية</span></div>' +
+          '<div class="compact-pill"><span class="compact-pill-label">إخفاء التجعد</span><span class="compact-pill-val">' + fl.creaseScore + '/100</span></div>' +
+          '<div class="compact-pill"><span class="compact-pill-label">مطوي / مفتوح</span><span class="compact-pill-val">' + fl.foldedThicknessMm + '/' + fl.unfoldedThicknessMm + 'mm</span></div>' +
+        '</div>' +
+        '<div class="stat-hint" style="margin-top:4px;">' + esc(fl.hingeName) + ' • ' + esc(fl.utgName) + ' • داخلية ' + fl.innerScreenInches + '" / غلاف ' + fl.coverScreenInches + '"' + gapTag + '</div>' +
+        '<div class="lab-note">' + esc(fl.note) + '</div>' +
       '</div>';
     }
 
@@ -207,16 +215,13 @@
       '<div class="lab-tags-list">' + tagsHtml + '</div>' +
     '</div>';
 
-    var actionBtnHtml = '';
-    if (project.stage === 'lab_certified' && report.canCertify) {
-      actionBtnHtml = '<button type="button" class="btn btn-primary btn-block" data-action="open-launch-modal" data-id="' + project.id + '">تسعير وإطلاق الهاتف في السوق الآن</button>';
-    } else {
-      actionBtnHtml = '<button type="button" class="btn btn-primary btn-block" data-action="lab-certify"' + (report.canCertify ? '' : ' disabled') + '>' +
-        (report.canCertify ? 'اعتماد شهادة المختبر وفتح بوابة الإطلاق' : 'أصلح العوائق القاتلة أولاً للاعتماد') +
-      '</button>';
-    }
+    var actionBtnHtml = (project.stage === 'lab_certified' && report.canCertify)
+      ? '<button type="button" class="btn btn-primary btn-block" data-action="open-launch-modal" data-id="' + project.id + '">تخطيط المؤتمر وإطلاق الهاتف في السوق الآن</button>'
+      : '<button type="button" class="btn btn-primary btn-block" data-action="lab-certify"' + (report.canCertify ? '' : ' disabled') + '>' +
+          (report.canCertify ? 'اعتماد شهادة المختبر وفتح بوابة الإطلاق' : 'أصلح العوائق القاتلة أولاً للاعتماد') +
+        '</button>';
 
-    container.innerHTML = headerHtml + summaryHtml + thermalHtml + bendHtml + batHtml + optHtml + swHtml + auHtml + radarHtml + actionBtnHtml;
+    container.innerHTML = headerHtml + summaryHtml + thermalHtml + bendHtml + batHtml + optHtml + swHtml + auHtml + foldHtml + radarHtml + actionBtnHtml;
   }
 
   PW.UILab = { renderLab: renderLab };

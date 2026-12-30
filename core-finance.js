@@ -1,5 +1,5 @@
 /* =========================================================
-   محرك المالية الحقيقي (Batch 12A: دمج ميزانية R&D وإتاوات براءات الاختراع)
+   محرك المالية الحقيقي (Batch 19A: دمج رواتب مدراء الأقسام والفرق وخصم CFO)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -34,23 +34,34 @@
       }
     }
     var rate = PW.FinanceData ? PW.FinanceData.WAREHOUSE_COST_PER_UNIT_WEEK : 0.65;
-    return { unsoldUnits: totalUnits, inventoryBomValue: Math.round(bomValue), weeklyWarehouseCost: Math.round(totalUnits * rate) };
+    var whDisc = (PW.Office && PW.Office.getOfficeModifiers) ? PW.Office.getOfficeModifiers(state).warehouseDiscountMult : 1.0;
+    return {
+      unsoldUnits: totalUnits,
+      inventoryBomValue: Math.round(bomValue),
+      weeklyWarehouseCost: Math.round(totalUnits * rate * whDisc)
+    };
   }
 
   function getWeeklyBurnBreakdown(state) {
-    var overhead = (state.finance && state.finance.weeklyOverhead) || 2800;
+    var rawOverhead = (state.finance && state.finance.weeklyOverhead) || 2800;
+    var stfMods = (PW.Staff && PW.Staff.getStaffModifiers) ? PW.Staff.getStaffModifiers(state) : { weeklySalaries: 0, overheadDiscountMult: 1.0 };
+    var overhead = Math.round(rawOverhead * (stfMods.overheadDiscountMult || 1.0));
+    var staffSalaries = stfMods.weeklySalaries || 0;
     var inv = getInventoryMetrics(state);
     var loanPay = getWeeklyLoanPayments(state.finance);
     var rdBudget = PW.RD ? PW.RD.getWeeklyRdBudgetCost(state) : 0;
     var patentRoyalties = PW.RD ? PW.RD.getWeeklyPatentRoyalties(state) : 0;
+    var ecoProfit = (PW.Ecosystem && PW.Ecosystem.getEcosystemSummary) ? PW.Ecosystem.getEcosystemSummary(state).lastWeekProfit : 0;
     return {
       overhead: overhead,
+      staffSalaries: staffSalaries,
       warehouse: inv.weeklyWarehouseCost,
       unsoldUnits: inv.unsoldUnits,
       loanPayments: loanPay,
       rdBudget: rdBudget,
       patentRoyalties: patentRoyalties,
-      totalWeeklyBurn: overhead + inv.weeklyWarehouseCost + loanPay + rdBudget
+      ecoProfit: ecoProfit,
+      totalWeeklyBurn: overhead + staffSalaries + inv.weeklyWarehouseCost + loanPay + rdBudget
     };
   }
 
@@ -64,13 +75,17 @@
     for (var i = 0; i < phones.length; i++) lifetimeRev += phones[i].totalRevenue || 0;
 
     var patentValue = PW.RD ? PW.RD.getPatentsValuation(state) : 0;
-    var brandValue = Math.round(trust * 2800 + lifetimeRev * 0.18 + patentValue);
+    var ecosystemValue = PW.Ecosystem ? PW.Ecosystem.getEcosystemValuation(state) : 0;
+    var officeValue = PW.Office ? PW.Office.getOfficeValuation(state) : 0;
+    var brandValue = Math.round(trust * 2800 + lifetimeRev * 0.18 + patentValue + ecosystemValue + officeValue);
     var netWorth = Math.round(cash + inv.inventoryBomValue + brandValue - debt);
     return {
       cash: Math.round(cash),
       inventoryValue: inv.inventoryBomValue,
       brandValue: brandValue,
       patentValue: patentValue,
+      ecosystemValue: ecosystemValue,
+      officeValue: officeValue,
       totalDebt: debt,
       netWorth: netWorth
     };
@@ -84,10 +99,11 @@
     var activeCount = 0;
     for (var a = 0; a < activeLoans.length; a++) if (activeLoans[a].remainingBalance > 0) activeCount += 1;
 
+    var loanDisc = (PW.Office && PW.Office.getOfficeModifiers) ? (PW.Office.getOfficeModifiers(state).loanRateDiscountPct || 0) : 0;
     var offers = PW.FinanceData.LOAN_OFFERS, out = [];
     for (var i = 0; i < offers.length; i++) {
       var o = offers[i];
-      var adjRate = Number(clamp(o.baseInterestPct + tier.rateMod, 4.5, 24.0).toFixed(1));
+      var adjRate = Number(clamp(o.baseInterestPct + tier.rateMod - loanDisc, 3.5, 24.0).toFixed(1));
       var totalRepayable = Math.round(o.principal * (1 + adjRate / 100));
       var weeklyPayment = Math.ceil(totalRepayable / o.weeks);
       var canTake = score >= o.minCreditScore && activeCount < 3;
@@ -127,7 +143,7 @@
     var cash = (state.finance && state.finance.cash) || 0;
     var score = (state.finance && state.finance.creditScore) || 70;
     var tier = PW.FinanceData ? PW.FinanceData.getCreditTier(score) : { label: 'جيد', badge: 'badge-accent' };
-    var netBurn = Math.max(0, burn.totalWeeklyBurn - burn.patentRoyalties);
+    var netBurn = Math.max(0, burn.totalWeeklyBurn - burn.patentRoyalties - burn.ecoProfit);
     var runwayWeeks = netBurn > 0 ? Math.max(0, Math.floor(cash / netBurn)) : 999;
     return {
       runwayWeeks: runwayWeeks, creditScore: score, creditTierLabel: tier.label,
@@ -138,29 +154,29 @@
   function processWeeklyFinance(state, pushLedgerFn) {
     var fin = state.finance, events = [], burn = getWeeklyBurnBreakdown(state);
 
-    // 1. إتاوات براءات الاختراع (دخل أسبوعي سلبي!)
     if (burn.patentRoyalties > 0) {
       fin.cash += burn.patentRoyalties;
       pushLedgerFn(burn.patentRoyalties, 'patent_royalty', 'إتاوات ترخيص براءات الاختراع (' + state.rd.patents.length + ' براءة)');
     }
 
-    // 2. مصاريف المقر والرواتب
     fin.cash -= burn.overhead;
     pushLedgerFn(-burn.overhead, 'overhead', 'مصاريف تشغيل وإيجار المقر الأسبوعية');
 
-    // 3. ميزانية مختبر البحث والتطوير R&D
+    if (burn.staffSalaries > 0) {
+      fin.cash -= burn.staffSalaries;
+      pushLedgerFn(-burn.staffSalaries, 'staff_salaries', 'رواتب مدراء الأقسام والفرق (AI) الأسبوعية');
+    }
+
     if (burn.rdBudget > 0) {
       fin.cash -= burn.rdBudget;
       pushLedgerFn(-burn.rdBudget, 'rd_budget', 'ميزانية مختبر البحث والتطوير R&D الأسبوعية');
     }
 
-    // 4. المستودعات
     if (burn.warehouse > 0) {
       fin.cash -= burn.warehouse;
       pushLedgerFn(-burn.warehouse, 'warehouse', 'إيجار مستودعات وتخزين (' + burn.unsoldUnits.toLocaleString('en-US') + ' هاتف غير مباع)');
     }
 
-    // 5. أقساط القروض
     var loans = fin.loans || [], paidLoanTotal = 0, finishedNames = [];
     for (var i = loans.length - 1; i >= 0; i--) {
       var ln = loans[i];

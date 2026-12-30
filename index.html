@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b1120">
-  <title>عالم الهواتف | Phone World — الدفعة 12B (مختبر R&amp;D والبراءات)</title>
+  <title>عالم الهواتف | Phone World — الدفعة 19B (تقسيم العمل والفرق ومجلس الإدارة)</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="./styles-themes.css">
@@ -14,6 +14,12 @@
   <link rel="stylesheet" href="./styles-finance.css">
   <link rel="stylesheet" href="./styles-suppliers.css">
   <link rel="stylesheet" href="./styles-rd.css">
+  <link rel="stylesheet" href="./styles-rivals.css">
+  <link rel="stylesheet" href="./styles-trends-awards.css">
+  <link rel="stylesheet" href="./styles-custom-soc.css">
+  <link rel="stylesheet" href="./styles-ecosystem.css">
+  <link rel="stylesheet" href="./styles-office.css">
+  <link rel="stylesheet" href="./styles-staff.css">
 </head>
 <body>
 
@@ -21,9 +27,9 @@
 
   <main id="wizard-screen" class="wizard-screen">
     <header class="hero-header">
-      <span class="badge badge-success">الدفعة 12B • مختبر البحث والتطوير R&amp;D وبراءات الاختراع</span>
+      <span class="badge badge-success">الدفعة 19B • تقسيم العمل والفرق ومجلس الإدارة (Boardroom)</span>
       <h1 class="hero-title">عالم الهواتف</h1>
-      <p class="hero-desc">أسّس شركتك، ابتكر تقنياتك وبراءاتك الهندسية، وتفاوض مع عمالقة المورّدين.</p>
+      <p class="hero-desc">أسّس شركتك، وزّع الأدوار على فريقك، اعقد اجتماعات مجلس الإدارة، ونافس الشركات الـ 8.</p>
     </header>
 
     <section id="wizard-resume-card" class="card hidden">
@@ -70,29 +76,54 @@
       <section class="view-section active" data-view="dashboard">
         <div id="dashboard-crisis-banner" class="hidden"></div>
 
-        <div class="stats-grid">
-          <div class="stat-box"><span class="stat-label">السيولة النقدية</span><span id="stat-cash" class="stat-value ltr">$0</span><span id="stat-overhead" class="stat-hint">—</span></div>
-          <div class="stat-box"><span class="stat-label">ثقة الجمهور</span><span id="stat-trust" class="stat-value">0%</span><span class="stat-hint">سمعة العلامة التجارية</span></div>
-          <div class="stat-box"><span class="stat-label">معيار السوق</span><span id="stat-era" class="stat-value">جيل 1.00</span><span id="stat-days" class="stat-hint">0 يوم تشغيلي</span></div>
-          <div class="stat-box"><span class="stat-label">المشاريع النشطة</span><span id="stat-projects-count" class="stat-value">0 / 3</span><span id="stat-batch-hint" class="stat-hint">الدفعة 12B • مختبر R&amp;D</span></div>
+        <!-- مبدّل تبويبات المقر الثلاثة: نظرة عامة | المقر والغرف | الفرق والمجلس (Batch 19B-2) -->
+        <div class="dash-subtabs cols-3">
+          <button type="button" class="dash-subtab-btn active" data-dash-tab="overview"><span>نظرة عامة</span></button>
+          <button type="button" class="dash-subtab-btn" data-dash-tab="office"><span>🏢 المقر والغرف</span><span id="dash-office-rooms-badge" class="badge badge-accent">2/6</span></button>
+          <button type="button" class="dash-subtab-btn" data-dash-tab="staff"><span>👥 الفرق والمجلس</span><span id="dash-staff-count-badge" class="badge badge-success">0/4</span></button>
         </div>
-        <div class="card">
-          <div class="card-header">
-            <div><h2 class="card-title">إجراء سريع</h2><p class="card-subtitle">افتح مختبر R&amp;D لتطوير تقنيات حصرية وكسب براءات اختراع أسبوعية، أو تفاوض مع المورّدين!</p></div>
-            <div class="btn-row">
-              <button type="button" class="btn btn-secondary btn-sm" data-action="go-rd">مختبر R&amp;D</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-action="go-suppliers">المورّدون والعقود</button>
-              <button type="button" class="btn btn-primary btn-sm" data-action="project-create">+ تصميم هاتف</button>
+
+        <div id="dashboard-overview-pane" style="display:flex;flex-direction:column;gap:14px;">
+          <div id="dashboard-trends-pulse"></div>
+          <div id="dashboard-office-mini"></div>
+          <div id="dashboard-staff-mini"></div>
+
+          <div class="stats-grid">
+            <div class="stat-box"><span class="stat-label">السيولة النقدية</span><span id="stat-cash" class="stat-value ltr">$0</span><span id="stat-overhead" class="stat-hint">—</span></div>
+            <div class="stat-box"><span class="stat-label">ثقة الجمهور</span><span id="stat-trust" class="stat-value">0%</span><span id="stat-hint-trust" class="stat-hint">سمعة العلامة التجارية</span></div>
+            <div class="stat-box"><span class="stat-label">معيار السوق</span><span id="stat-era" class="stat-value">جيل 1.00</span><span id="stat-days" class="stat-hint">0 يوم تشغيلي</span></div>
+            <div class="stat-box"><span class="stat-label">المشاريع النشطة</span><span id="stat-projects-count" class="stat-value">0 / 3</span><span id="stat-batch-hint" class="stat-hint">الدفعة 19B • الفرق والمجلس</span></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div><h2 class="card-title">إجراء سريع</h2><p class="card-subtitle">عيّن مدراء الأقسام، اعقد اجتماعات مجلس الإدارة، وطوّر غرفك ومنظومتك لقيادة السوق!</p></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm" data-action="go-staff">👥 الفرق والمجلس</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="go-office">🏢 المقر والغرف</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="go-ecosystem">🌿 النظام البيئي</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="go-custom-soc">★ معالجك الخاص</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-action="go-rivals">المنافسون (8)</button>
+                <button type="button" class="btn btn-primary btn-sm" data-action="project-create">+ تصميم هاتف</button>
+              </div>
             </div>
           </div>
+          <div class="card"><div class="card-header"><div><h2 class="card-title">سجل أحداث الشركة</h2><p class="card-subtitle">الفرق ومجلس الإدارة، غرف العمل، النظام البيئي، المعالجات الخاصة، والمنافسون</p></div></div><div id="dashboard-feed" class="feed-list"></div></div>
+          <div class="card"><div class="card-header"><div><h2 class="card-title">تقدّم البناء (المرحلة الرابعة)</h2><p class="card-subtitle">الدفعة 19 مكتملة بالكامل — المحطة القادمة: الدفعة 20 (التحديات الكبرى والإنجازات ومتحف الإمبراطورية)</p></div></div><div id="dashboard-roadmap" class="roadmap-list"></div></div>
         </div>
-        <div class="card"><div class="card-header"><div><h2 class="card-title">سجل أحداث الشركة</h2><p class="card-subtitle">الإطلاقات، الأبحاث وبراءات الاختراع، عقود التوريد، والأزمات</p></div></div><div id="dashboard-feed" class="feed-list"></div></div>
-        <div class="card"><div class="card-header"><div><h2 class="card-title">تقدّم البناء (المرحلة الثالثة)</h2><p class="card-subtitle">الدفعة 12 مكتملة بالكامل — المحطة القادمة: الدفعة 13 (الشركات الـ 8 المنافسة بالذكاء الاصطناعي)</p></div></div><div id="dashboard-roadmap" class="roadmap-list"></div></div>
+
+        <div id="dashboard-office-pane" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div id="dashboard-office-root" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+
+        <!-- قسم تقسيم العمل والفرق ومجلس الإدارة (NEW IN BATCH 19B-2) -->
+        <div id="dashboard-staff-pane" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div id="dashboard-staff-root" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
       </section>
 
       <section class="view-section" data-view="projects">
-        <div class="card"><div class="card-header"><div><h2 class="card-title">مشاريع الشركة الحالية</h2><p class="card-subtitle">هندس التصميم والعتاد والنظام والصوتيات مع تطبيق تقنيات R&amp;D وعقود المورّدين حياً</p></div><button type="button" class="btn btn-primary btn-sm" data-action="project-create">+ مشروع جديد</button></div><div id="studio-projects-list" class="roadmap-list"></div></div>
-        <div id="studio-empty-box" class="card placeholder-box"><div class="placeholder-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></div><h2 class="card-title">استوديو الهندسة الشامل V2 جاهز</h2><p class="card-subtitle" style="max-width:420px;">اضغط على «مشروع جديد» لتصميم هاتفك وفحصه في المختبر ثم التخطيط لمؤتمره الصحفي.</p><button type="button" class="btn btn-primary" data-action="project-create">بدء تصميم هاتف جديد</button></div>
+        <div class="card"><div class="card-header"><div><h2 class="card-title">مشاريع الشركة الحالية</h2><p class="card-subtitle">هندس الهواتف التقليدية والقابلة للطي (Flip &amp; Fold) والعتاد والصوتيات مع مكافآت الغرف والفرق حياً</p></div><button type="button" class="btn btn-primary btn-sm" data-action="project-create">+ مشروع جديد</button></div><div id="studio-projects-list" class="roadmap-list"></div></div>
+        <div id="studio-empty-box" class="card placeholder-box"><div class="placeholder-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="18" x2="14" y2="18"/></svg></div><h2 class="card-title">استوديو الهندسة الشامل (Slab / Flip / Fold) جاهز</h2><p class="card-subtitle" style="max-width:420px;">اضغط على «مشروع جديد» لتصميم هاتف تقليدي أو قابل للطي وفحصه في المختبر ومجلس الإدارة ثم إطلاقه.</p><button type="button" class="btn btn-primary" data-action="project-create">بدء تصميم هاتف جديد</button></div>
         <div id="studio-workspace" class="studio-layout hidden">
           <div id="studio-stage-card" class="card studio-stage-card is-compact">
             <div class="stage-toolbar">
@@ -107,13 +138,18 @@
             <div class="stage-visual-wrap"><div class="phone-stage"><div id="studio-svg-stage"></div><div id="studio-dim-caption" class="dim-caption">161.0 × 75.2 × 8.2 mm</div></div><div id="studio-compact-metrics" class="compact-metrics-col"></div></div>
             <div id="studio-physics-grid" class="physics-grid studio-expanded-only"></div>
             <div id="studio-physics-flags" class="physics-flags studio-expanded-only"></div>
-            <button type="button" class="btn btn-primary btn-block studio-expanded-only" data-action="design-lock-stage">الانتقال إلى المختبر الشامل (6 اختبارات)</button>
+            <div class="btn-row studio-expanded-only" style="width:100%;">
+              <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" data-action="open-boardroom-modal">🏛️ اجتماع المجلس</button>
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1.4;" data-action="design-lock-stage">الانتقال إلى المختبر</button>
+            </div>
           </div>
           <div class="card">
             <div class="form-group"><label class="form-label" for="input-project-name">اسم الهاتف / الطراز</label><input type="text" id="input-project-name" class="input-field" maxlength="30"></div>
+            <div class="form-group"><span class="form-label">نمط الهيكل (Form Factor)</span><div id="studio-formfactor-grid" class="form-factor-grid"></div></div>
             <div class="form-group"><span class="form-label">قوالب شاملة</span><div class="btn-row"><button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="compact">مدمج مريح</button><button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="flagship">رائد تيتانيوم</button><button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="gaming">وحش ألعاب</button><button type="button" class="btn btn-secondary btn-sm" data-action="design-preset" data-preset="budget">اقتصادي</button></div></div>
-            <div class="studio-tabs">
+            <div class="studio-tabs cols-8">
               <button type="button" class="studio-tab-btn active" data-studio-tab="dims">الأبعاد</button>
+              <button type="button" id="studio-tab-foldable" class="studio-tab-btn" data-studio-tab="foldable">الطي</button>
               <button type="button" class="studio-tab-btn" data-studio-tab="materials">الخامات</button>
               <button type="button" class="studio-tab-btn" data-studio-tab="style">الشكل</button>
               <button type="button" class="studio-tab-btn" data-studio-tab="hardware">العتاد</button>
@@ -124,8 +160,16 @@
             <div id="studio-pane-dims">
               <div class="slider-group"><div class="slider-top"><span class="slider-label">الطول</span><span id="val-length" class="slider-val">161.0 mm</span></div><input type="range" id="range-length" class="range-input" min="135" max="175" step="0.5" value="161"><div class="slider-hints"><span>135 مم</span><span>175 مم</span></div></div>
               <div class="slider-group"><div class="slider-top"><span class="slider-label">العرض</span><span id="val-width" class="slider-val">75.2 mm</span></div><input type="range" id="range-width" class="range-input" min="64" max="82" step="0.2" value="75.2"><div class="slider-hints"><span>64 مم</span><span>82 مم</span></div></div>
-              <div class="slider-group"><div class="slider-top"><span class="slider-label">السمك</span><span id="val-thickness" class="slider-val">8.2 mm</span></div><input type="range" id="range-thickness" class="range-input" min="5.8" max="11.5" step="0.1" value="8.2"><div class="slider-hints"><span>5.8 مم</span><span>11.5 مم</span></div></div>
+              <div class="slider-group"><div class="slider-top"><span id="label-thickness" class="slider-label">السمك</span><span id="val-thickness" class="slider-val">8.2 mm</span></div><input type="range" id="range-thickness" class="range-input" min="5.8" max="11.5" step="0.1" value="8.2"><div class="slider-hints"><span>5.8 مم</span><span>11.5 مم</span></div></div>
               <div class="form-group"><span class="form-label">شكل الحواف الجانبية</span><div id="studio-edge-grid" class="choice-grid-2 cols-3"></div></div>
+            </div>
+            <div id="studio-pane-foldable" class="hidden">
+              <div id="fl-live-summary" class="fold-summary-card"></div>
+              <div id="fl-controls-wrap">
+                <div class="form-group"><span class="form-label">1. آلية المفصلة (Hinge Mechanism)</span><div id="fl-hinge-grid" class="choice-grid-2 cols-3"></div></div>
+                <div class="form-group"><span class="form-label">2. طبقة زجاج الشاشة المرنة (UTG Layer)</span><div id="fl-utg-grid" class="choice-grid-2 cols-3"></div></div>
+                <div class="form-group"><span class="form-label">3. شاشة الغلاف الخارجية (Cover Display)</span><div id="fl-cover-grid" class="choice-grid-2 cols-3"></div></div>
+              </div>
             </div>
             <div id="studio-pane-materials" class="hidden"><div class="form-group"><span class="form-label">خامة الإطار</span><div id="studio-frame-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">خامة الظهر</span><div id="studio-back-grid" class="choice-grid-2"></div></div></div>
             <div id="studio-pane-style" class="hidden">
@@ -143,7 +187,7 @@
                 <div id="studio-lang-list" class="lang-list"></div>
               </div>
             </div>
-            <div id="studio-pane-hardware" class="hidden"><div id="hw-volume-meter" class="slider-group"></div><div class="form-group"><span class="form-label">1. المعالج</span><div id="hw-soc-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">2. الشاشة</span><div id="hw-display-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">3. التبريد</span><div id="hw-cooling-grid" class="choice-grid-2"></div></div><div class="slider-group"><div class="slider-top"><span class="slider-label">4. البطارية</span><span id="val-battery-mah" class="slider-val">5000 mAh</span></div><input type="range" id="range-battery" class="range-input" min="3000" max="7500" step="100" value="5000"><div class="slider-hints"><span>3000 mAh</span><span>7500 mAh</span></div></div><div class="form-group"><span class="form-label">كيمياء البطارية</span><div id="hw-batchem-grid" class="choice-grid-2 cols-3"></div></div><div class="form-group"><span class="form-label">الشحن السلكي</span><div id="hw-charging-grid" class="choice-grid-2 cols-3"></div></div><div class="roadmap-item" style="margin-bottom:12px;"><div><div style="font-weight:700;font-size:0.86rem;">الشحن اللاسلكي</div><div id="hw-wireless-note" style="font-size:0.75rem;color:var(--text-secondary);">—</div></div><button type="button" id="btn-toggle-wireless" class="btn btn-secondary btn-sm" data-action="hw-toggle-wireless">غير مفعّل</button></div><div class="form-group"><span class="form-label">5. الكاميرا الرئيسية</span><div id="hw-maincam-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">العدسات المساعدة</span><div id="hw-auxcam-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">6. الذاكرة</span><div id="hw-memory-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">مقاومة الماء</span><div id="hw-ip-grid" class="choice-grid-2 cols-3"></div></div></div>
+            <div id="studio-pane-hardware" class="hidden"><div id="hw-volume-meter" class="slider-group"></div><div class="form-group"><span class="form-label">1. المعالج (بما فيه معالجاتك الخاصة ★)</span><div id="hw-soc-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">2. الشاشة</span><div id="hw-display-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">3. التبريد</span><div id="hw-cooling-grid" class="choice-grid-2"></div></div><div class="slider-group"><div class="slider-top"><span class="slider-label">4. البطارية</span><span id="val-battery-mah" class="slider-val">5000 mAh</span></div><input type="range" id="range-battery" class="range-input" min="3000" max="7500" step="100" value="5000"><div class="slider-hints"><span>3000 mAh</span><span>7500 mAh</span></div></div><div class="form-group"><span class="form-label">كيمياء البطارية</span><div id="hw-batchem-grid" class="choice-grid-2 cols-3"></div></div><div class="form-group"><span class="form-label">الشحن السلكي</span><div id="hw-charging-grid" class="choice-grid-2 cols-3"></div></div><div class="roadmap-item" style="margin-bottom:12px;"><div><div style="font-weight:700;font-size:0.86rem;">الشحن اللاسلكي</div><div id="hw-wireless-note" style="font-size:0.75rem;color:var(--text-secondary);">—</div></div><button type="button" id="btn-toggle-wireless" class="btn btn-secondary btn-sm" data-action="hw-toggle-wireless">غير مفعّل</button></div><div class="form-group"><span class="form-label">5. الكاميرا الرئيسية</span><div id="hw-maincam-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">العدسات المساعدة</span><div id="hw-auxcam-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">6. الذاكرة</span><div id="hw-memory-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">مقاومة الماء</span><div id="hw-ip-grid" class="choice-grid-2 cols-3"></div></div></div>
             <div id="studio-pane-software" class="hidden"><div id="sw-live-summary" class="slider-group"></div><div class="form-group"><label class="form-label" for="input-os-name">اسم واجهة النظام</label><input type="text" id="input-os-name" class="input-field" maxlength="24"></div><div class="form-group"><span class="form-label">1. بنية النظام</span><div id="sw-os-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">2. معالجة الصور</span><div id="sw-camalgo-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">3. اختبار QA</span><div id="sw-qa-grid" class="choice-grid-2 cols-3"></div></div><div class="form-group"><span class="form-label">4. سياسة التحديثات</span><div id="sw-update-grid" class="choice-grid-2"></div></div></div>
             <div id="studio-pane-audio" class="hidden"><div id="au-live-summary" class="slider-group"></div><div class="form-group"><span class="form-label">1. السماعات</span><div id="au-speaker-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">2. حجرة الرنين</span><div id="au-chamber-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">3. الميكروفونات</span><div id="au-mic-grid" class="choice-grid-2 cols-3"></div></div><div class="form-group"><span class="form-label">4. الاهتزاز</span><div id="au-haptic-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="form-label">5. الضبط</span><div id="au-tuning-grid" class="choice-grid-2 cols-3"></div></div><div class="roadmap-item" style="margin-bottom:8px;"><div><div style="font-weight:700;font-size:0.86rem;">6. منفذ 3.5mm</div><div id="au-jack-note" style="font-size:0.75rem;color:var(--text-secondary);">—</div></div><button type="button" id="btn-toggle-jack" class="btn btn-secondary btn-sm" data-action="au-toggle-jack">محذوف</button></div></div>
             <div id="studio-pane-lab" class="hidden"></div>
@@ -154,7 +198,7 @@
       <section class="view-section" data-view="market"><div id="market-root" style="display:flex;flex-direction:column;gap:14px;"></div></section>
       <section class="view-section" data-view="finance"><div id="finance-root" class="fin-stack"></div></section>
       <section class="view-section" data-view="settings">
-        <div class="card"><div class="card-header"><div><h2 class="card-title">خانات الحفظ المحلية (Schema v12)</h2><p id="storage-usage-text" class="card-subtitle">0 KB</p></div><button type="button" class="btn btn-secondary btn-sm" data-action="open-export-modal">تصدير / استيراد JSON</button></div><div class="progress-track" style="margin-bottom:12px;"><div id="storage-usage-bar" class="progress-fill" style="width:2%;"></div></div><div id="save-slots-grid" class="slots-grid"></div></div>
+        <div class="card"><div class="card-header"><div><h2 class="card-title">خانات الحفظ المحلية (Schema v19)</h2><p id="storage-usage-text" class="card-subtitle">0 KB</p></div><button type="button" class="btn btn-secondary btn-sm" data-action="open-export-modal">تصدير / استيراد JSON</button></div><div class="progress-track" style="margin-bottom:12px;"><div id="storage-usage-bar" class="progress-fill" style="width:2%;"></div></div><div id="save-slots-grid" class="slots-grid"></div></div>
         <div class="card"><div class="card-header"><h2 class="card-title">المظهر وإعدادات النظام</h2></div><div class="form-group"><span class="form-label">ثيم الواجهة</span><div class="theme-switcher"><button type="button" class="theme-pill active" data-theme-choice="dark">داكن</button><button type="button" class="theme-pill" data-theme-choice="oled">OLED أسود</button><button type="button" class="theme-pill" data-theme-choice="light">فاتح</button></div></div><div class="roadmap-item" style="margin-bottom:10px;"><div><div style="font-weight:700;font-size:0.88rem;">الحفظ التلقائي</div><div style="font-size:0.78rem;color:var(--text-secondary);">يحفظ تلقائياً في خانة Autosave مع نهاية كل ربع سنة</div></div><button type="button" id="btn-toggle-autosave" class="btn btn-primary btn-sm" data-action="toggle-autosave">مفعّل</button></div><button type="button" class="btn btn-danger btn-block" data-action="new-company">العودة لشاشة التأسيس</button></div>
       </section>
     </main>
@@ -170,64 +214,25 @@
     </nav>
   </div>
 
-  <!-- نافذة إبرام عقود المورّدين -->
-  <div id="modal-supplier-contract" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+  <!-- نافذة قاعة اجتماعات مجلس الإدارة (NEW IN BATCH 19B-2) -->
+  <div id="modal-boardroom" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head">
-        <h3 id="contract-modal-title" class="card-title">عقود التوريد</h3>
+        <h3 id="boardroom-modal-title" class="card-title">🏛️ اجتماع مجلس الإدارة</h3>
         <button type="button" class="modal-close" data-action="close-modal">×</button>
       </div>
-      <div id="contract-modal-body" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <button type="button" class="btn btn-secondary btn-block" data-action="close-modal">إغلاق</button>
+      <div id="boardroom-modal-body" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <button type="button" class="btn btn-secondary btn-block" data-action="close-modal">إغلاق قاعة الاجتماع</button>
     </div>
   </div>
 
-  <!-- نافذة إدارة الأزمات -->
-  <div id="modal-crisis" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="crisis-modal-title" class="card-title" style="color:var(--danger);">⚠️ أزمة عاجلة</h3>
-        <button type="button" class="modal-close" data-action="close-modal">×</button>
-      </div>
-      <div id="crisis-modal-body" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <button type="button" class="btn btn-secondary btn-block" data-action="close-modal">تأجيل القرار مؤقتاً (المبيعات تبقى متضررة)</button>
-    </div>
-  </div>
-
-  <!-- نافذة حملات التنشيط الإعلانية -->
-  <div id="modal-ad-boost" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="ad-modal-title" class="card-title">حملة تنشيط إعلانية</h3>
-        <button type="button" class="modal-close" data-action="close-modal">×</button>
-      </div>
-      <div id="ad-modal-body" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <button type="button" class="btn btn-secondary btn-block" data-action="close-modal">إغلاق</button>
-    </div>
-  </div>
-
-  <!-- نافذة OTA -->
+  <div id="modal-awards" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h3 id="awards-modal-title" class="card-title" style="color:var(--warning);">🏆 حفل جوائز عالم الهواتف</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div><div id="awards-modal-body" style="display:flex;flex-direction:column;gap:8px;"></div><button type="button" class="btn btn-primary btn-block" data-action="close-modal">إغلاق ومواصلة المنافسة</button></div></div>
+  <div id="modal-rival-compare" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h3 id="compare-modal-title" class="card-title">مقارنة مع هاتف منافس</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div><div id="compare-modal-body" style="display:flex;flex-direction:column;gap:8px;"></div><button type="button" class="btn btn-secondary btn-block" data-action="close-modal">إغلاق</button></div></div>
+  <div id="modal-supplier-contract" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h3 id="contract-modal-title" class="card-title">عقود التوريد</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div><div id="contract-modal-body" style="display:flex;flex-direction:column;gap:8px;"></div><button type="button" class="btn btn-secondary btn-block" data-action="close-modal">إغلاق</button></div></div>
+  <div id="modal-crisis" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h3 id="crisis-modal-title" class="card-title" style="color:var(--danger);">⚠️ أزمة عاجلة</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div><div id="crisis-modal-body" style="display:flex;flex-direction:column;gap:8px;"></div><button type="button" class="btn btn-secondary btn-block" data-action="close-modal">تأجيل القرار مؤقتاً (المبيعات تبقى متضررة)</button></div></div>
+  <div id="modal-ad-boost" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h3 id="ad-modal-title" class="card-title">حملة تنشيط إعلانية</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div><div id="ad-modal-body" style="display:flex;flex-direction:column;gap:8px;"></div><button type="button" class="btn btn-secondary btn-block" data-action="close-modal">إغلاق</button></div></div>
   <div id="modal-ota" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h3 id="ota-modal-title" class="card-title">تحديثات OTA</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div><div id="ota-modal-body" style="display:flex;flex-direction:column;gap:8px;"></div><button type="button" class="btn btn-secondary btn-block" data-action="close-modal">إغلاق</button></div></div>
-
-  <!-- نافذة التخطيط الشامل للمؤتمر والإطلاق -->
-  <div id="modal-launch" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 id="launch-modal-title" class="card-title">خطة مؤتمر وإطلاق الهاتف</h3>
-        <button type="button" class="modal-close" data-action="close-modal">×</button>
-      </div>
-      <div class="form-group"><label class="form-label" for="input-launch-price">سعر البيع الرسمي ($)</label><input type="number" id="input-launch-price" class="input-field" min="50" max="3000" step="10" value="399" style="direction:ltr;"><div id="launch-rec-prices" class="btn-row" style="margin-top:6px;"></div></div>
-      <div class="form-group"><span class="form-label">كمية الدفعة الأولى للتصنيع</span><div id="launch-units-grid" class="btn-row"></div></div>
-      <div class="form-group"><span class="launch-section-title">1. استراتيجية التسريبات قبل الإطلاق (Leaks)</span><div id="launch-leak-grid" class="choice-grid-2"></div></div>
-      <div class="form-group"><span class="launch-section-title">2. مستوى مؤتمر الإطلاق (Keynote Event)</span><div id="launch-keynote-grid" class="choice-grid-2"></div></div>
-      <div class="form-group"><span class="launch-section-title">3. إرسال نسخ مسبقة للمراجعين (Seeding)</span><div id="launch-seeding-grid" class="choice-grid-2"></div></div>
-      <div class="form-group"><span class="launch-section-title">4. استهداف شريحة إعلانية (أول 8 أسابيع)</span><div id="launch-target-grid" class="choice-grid-2"></div></div>
-      <div id="launch-summary-box" class="launch-summary-box"></div>
-      <button type="button" id="btn-confirm-launch" class="btn btn-primary btn-block" data-action="confirm-launch">بدء المؤتمر وإطلاق الهاتف رسمياً!</button>
-    </div>
-  </div>
-
-  <!-- نافذة المراجعات والنسخ الاحتياطي -->
+  <div id="modal-launch" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h3 id="launch-modal-title" class="card-title">خطة مؤتمر وإطلاق الهاتف</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div><div class="form-group"><label class="form-label" for="input-launch-price">سعر البيع الرسمي ($)</label><input type="number" id="input-launch-price" class="input-field" min="50" max="3000" step="10" value="399" style="direction:ltr;"><div id="launch-rec-prices" class="btn-row" style="margin-top:6px;"></div></div><div class="form-group"><span class="form-label">كمية الدفعة الأولى للتصنيع</span><div id="launch-units-grid" class="btn-row"></div></div><div class="form-group"><span class="launch-section-title">1. استراتيجية التسريبات قبل الإطلاق (Leaks)</span><div id="launch-leak-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="launch-section-title">2. مستوى مؤتمر الإطلاق (Keynote Event)</span><div id="launch-keynote-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="launch-section-title">3. إرسال نسخ مسبقة للمراجعين (Seeding)</span><div id="launch-seeding-grid" class="choice-grid-2"></div></div><div class="form-group"><span class="launch-section-title">4. استهداف شريحة إعلانية (أول 8 أسابيع)</span><div id="launch-target-grid" class="choice-grid-2"></div></div><div id="launch-summary-box" class="launch-summary-box"></div><button type="button" id="btn-confirm-launch" class="btn btn-primary btn-block" data-action="confirm-launch">بدء المؤتمر وإطلاق الهاتف رسمياً!</button></div></div>
   <div id="modal-reviews" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h3 id="reviews-modal-title" class="card-title">المراجعات</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div><div id="reviews-modal-body" style="display:flex;flex-direction:column;gap:8px;"></div><button type="button" class="btn btn-secondary btn-block" data-action="close-modal">إغلاق</button></div></div>
   <div id="modal-backup" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal-box"><div class="modal-head"><h3 class="card-title">النسخ الاحتياطي والاستيراد (JSON)</h3><button type="button" class="modal-close" data-action="close-modal">×</button></div><div class="form-group"><label class="form-label" for="textarea-export-json">تصدير شركتك الحالية:</label><textarea id="textarea-export-json" class="textarea-field" readonly></textarea><div class="btn-row" style="margin-top:6px;"><button type="button" class="btn btn-primary btn-sm" data-action="copy-export-json">نسخ النص</button><button type="button" class="btn btn-secondary btn-sm" data-action="download-export-json">تنزيل ملف .json</button></div></div><hr style="border:none;border-top:1px solid var(--border-subtle);width:100%;margin:4px 0;"><div class="form-group"><label class="form-label" for="textarea-import-json">استيراد حفظ:</label><textarea id="textarea-import-json" class="textarea-field" placeholder="الصق محتوى ملف الحفظ هنا..."></textarea><div class="btn-row" style="margin-top:6px;"><button type="button" class="btn btn-primary btn-sm" data-action="import-paste-json">استعادة من النص</button><label class="btn btn-secondary btn-sm" style="cursor:pointer;">اختيار ملف .json<input type="file" id="input-import-file" accept=".json,application/json" class="hidden"></label></div></div></div></div>
 
@@ -241,13 +246,26 @@
   <script src="./data-marketing.js"></script>
   <script src="./data-suppliers.js"></script>
   <script src="./data-rd.js"></script>
+  <script src="./data-rivals.js"></script>
+  <script src="./data-trends-awards.js"></script>
+  <script src="./data-custom-soc.js"></script>
+  <script src="./data-foldables.js"></script>
+  <script src="./data-ecosystem.js"></script>
+  <script src="./data-office.js"></script>
+  <script src="./data-staff.js"></script>
   <script src="./core-event-bus.js"></script>
+  <script src="./core-office.js"></script>
+  <script src="./core-staff.js"></script>
   <script src="./core-supply-chain.js"></script>
+  <script src="./core-custom-soc.js"></script>
+  <script src="./core-ecosystem.js"></script>
   <script src="./core-rd.js"></script>
   <script src="./core-physics.js"></script>
   <script src="./core-lab-tests.js"></script>
   <script src="./core-marketing.js"></script>
+  <script src="./core-trends-awards.js"></script>
   <script src="./core-market.js"></script>
+  <script src="./core-rivals.js"></script>
   <script src="./core-finance.js"></script>
   <script src="./core-state.js"></script>
   <script src="./core-save-manager.js"></script>
@@ -258,9 +276,15 @@
   <script src="./ui-lab.js"></script>
   <script src="./ui-studio.js"></script>
   <script src="./ui-suppliers.js"></script>
+  <script src="./ui-custom-soc.js"></script>
+  <script src="./ui-ecosystem.js"></script>
   <script src="./ui-rd.js"></script>
+  <script src="./ui-rivals.js"></script>
+  <script src="./ui-trends-awards.js"></script>
   <script src="./ui-market.js"></script>
   <script src="./ui-finance.js"></script>
+  <script src="./ui-office.js"></script>
+  <script src="./ui-staff.js"></script>
   <script src="./ui-main.js"></script>
   <script src="./ui-app.js"></script>
 </body>

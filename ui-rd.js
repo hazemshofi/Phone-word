@@ -1,5 +1,5 @@
 /* =========================================================
-   واجهة مختبر البحث والتطوير R&D وشجرة التقنيات وبراءات الاختراع (Batch 12B)
+   واجهة مختبر البحث والتطوير R&D وبوابة مصنع المعالج الخاص (Batch 15B)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -26,25 +26,38 @@
     var st = PW.State.getState();
     var rt = PW.State.getRuntime();
     var rd = PW.RD.ensureRdSlice(st);
-    var branchFilter = rt.rdBranchFilter || 'all';
+    var mode = rt.rdViewMode || 'tree'; // 'tree' | 'silicon'
 
+    var totalTechs = PW.RDData.TECHNOLOGIES.length;
+    var unlockedCount = rd.unlockedTechIds.length;
+    var customSoCsCount = (st.supplyChain && Array.isArray(st.supplyChain.customSoCs)) ? st.supplyChain.customSoCs.length : 0;
+    var socBusyMark = (st.supplyChain && st.supplyChain.activeSoCProject) ? ' ⏳' : '';
+    var rdBusyMark = rd.activeResearch ? ' ⏳' : '';
+
+    // مبدّل الوضع داخل تبويب R&D: شجرة التقنيات vs مصنع المعالج الخاص (Batch 15B)
+    var modeHtml = '<div class="rd-mode-switcher">' +
+      '<button type="button" class="rd-mode-btn' + (mode === 'tree' ? ' active' : '') + '" data-rd-view="tree"><span>شجرة التقنيات والبراءات' + rdBusyMark + '</span><span class="badge badge-info">' + unlockedCount + '/' + totalTechs + '</span></button>' +
+      '<button type="button" class="rd-mode-btn' + (mode === 'silicon' ? ' active' : '') + '" data-rd-view="silicon"><span>مصنع المعالج الخاص' + socBusyMark + '</span><span class="badge badge-warning">★ ' + customSoCsCount + '</span></button>' +
+    '</div>';
+
+    if (mode === 'silicon' && PW.UICustomSoC) {
+      return modeHtml + PW.UICustomSoC.buildCustomSoCSectionHTML();
+    }
+
+    var branchFilter = rt.rdBranchFilter || 'all';
     var weeklyRp = PW.RD.getWeeklyRpGain(st);
     var weeklyCost = PW.RD.getWeeklyRdBudgetCost(st);
     var weeklyRoyalties = PW.RD.getWeeklyPatentRoyalties(st);
     var patentsVal = PW.RD.getPatentsValuation(st);
-    var totalTechs = PW.RDData.TECHNOLOGIES.length;
-    var unlockedCount = rd.unlockedTechIds.length;
     var rdMods = PW.RD.getTechModifiers(st);
 
-    // 1. بطاقات المؤشرات العلوية
-    var html = '<div class="stats-grid">' +
+    var html = modeHtml + '<div class="stats-grid">' +
       '<div class="stat-box"><span class="stat-label">نقاط البحث (RP)</span><span class="stat-value ltr" style="color:var(--accent);">' + Math.floor(rd.researchPoints) + ' RP</span><span class="stat-hint">+' + weeklyRp + ' RP / أسبوع</span></div>' +
       '<div class="stat-box"><span class="stat-label">التقنيات المفتوحة</span><span class="stat-value">' + unlockedCount + ' / ' + totalTechs + '</span><span class="stat-hint">' + (rdMods.bomDiscountMult < 1 ? ('وفر BOM -' + Math.round((1 - rdMods.bomDiscountMult) * 100) + '%') : 'تُطبّق تلقائياً على هواتفك') + '</span></div>' +
       '<div class="stat-box"><span class="stat-label">إتاوات البراءات</span><span class="stat-value ltr" style="color:var(--success);">+' + fmtMoney(weeklyRoyalties) + '</span><span class="stat-hint">دخل أسبوعي سلبي (' + rd.patents.length + ' براءة)</span></div>' +
       '<div class="stat-box"><span class="stat-label">قيمة المحفظة</span><span class="stat-value ltr" style="color:var(--info);">' + fmtMoney(patentsVal) + '</span><span class="stat-hint">تُضاف لتقييم الشركة</span></div>' +
     '</div>';
 
-    // 2. بطاقة المشروع البحثي النشط حالياً
     if (rd.activeResearch) {
       var act = rd.activeResearch;
       var techDef = PW.RDData.getTech(act.techId);
@@ -71,7 +84,6 @@
       '</div>';
     }
 
-    // 3. مستويات تمويل مختبر البحث والتطوير
     var tiers = PW.RDData.BUDGET_TIERS;
     var budHtml = '<div class="card">' +
       '<div class="card-header">' +
@@ -91,7 +103,6 @@
     budHtml += '</div></div>';
     html += budHtml;
 
-    // 4. محفظة براءات الاختراع المسجّلة
     if (rd.patents.length) {
       var patHtml = '<div class="card"><div class="card-header"><div><h2 class="card-title">محفظة براءات الاختراع (' + rd.patents.length + ')</h2><p class="card-subtitle">عائد ترخيص أسبوعي تلقائي: <strong style="color:var(--success);direction:ltr;">+' + fmtMoney(weeklyRoyalties) + ' / أسبوع</strong></p></div></div><div class="rd-patents-grid">';
       for (var p = 0; p < rd.patents.length; p++) {
@@ -105,9 +116,8 @@
       html += patHtml;
     }
 
-    // 5. شريط تصفية الفروع الهندسية
     var branches = PW.RDData.BRANCHES;
-    var fHtml = '<div class="card"><div class="card-header"><div><h2 class="card-title">شجرة التقنيات الفيزيائية (4 فروع × 3 مستويات)</h2><p class="card-subtitle">كل تقنية تفتحها تُحسّن هواتفك الجديدة تلقائياً وتظهر في معادلات الاستوديو والمختبر</p></div></div><div class="sup-filter-row">' +
+    var fHtml = '<div class="card"><div class="card-header"><div><h2 class="card-title">شجرة التقنيات الفيزيائية (4 فروع × 3 مستويات)</h2><p class="card-subtitle">كل تقنية تفتحها تُحسّن هواتفك الجديدة وتخفض تكلفة ومدة تصنيع معالجك الخاص أيضاً!</p></div></div><div class="sup-filter-row">' +
       '<button type="button" class="sup-filter-btn' + (branchFilter === 'all' ? ' active' : '') + '" data-rd-branch="all">الكل (12)</button>';
     for (var bf = 0; bf < branches.length; bf++) {
       var brF = branches[bf];
@@ -116,13 +126,11 @@
     fHtml += '</div></div>';
     html += fHtml;
 
-    // 6. عرض الفروع والتقنيات
     for (var bi = 0; bi < branches.length; bi++) {
       var br = branches[bi];
       if (branchFilter !== 'all' && branchFilter !== br.id) continue;
 
-      var brTechs = [];
-      var brUnlocked = 0;
+      var brTechs = [], brUnlocked = 0;
       for (var t = 0; t < PW.RDData.TECHNOLOGIES.length; t++) {
         var tk = PW.RDData.TECHNOLOGIES[t];
         if (tk.branch === br.id) {
@@ -150,9 +158,7 @@
           ? '<span class="badge badge-success">مفتوحة ✓</span>'
           : (isCurrent
               ? '<span class="badge badge-accent">جارٍ البحث</span>'
-              : (check.ok
-                  ? '<span class="badge badge-warning">جاهزة للبدء</span>'
-                  : '<span class="badge badge-info">مستوى ' + tech.tier + '</span>'));
+              : (check.ok ? '<span class="badge badge-warning">جاهزة للبدء</span>' : '<span class="badge badge-info">مستوى ' + tech.tier + '</span>'));
 
         var reqLine = '';
         if (tech.requires && tech.requires.length) {
@@ -168,22 +174,14 @@
           ? '<div class="stat-hint" style="color:var(--success);">📜 تمنح براءة: +' + fmtMoney(tech.patent.weeklyRoyalty) + '/أسبوع</div>'
           : '';
 
-        var btnHtml = '';
-        if (unlocked) {
-          btnHtml = '<button type="button" class="btn btn-secondary btn-sm" disabled>مفعّلة في جميع هواتفك ✓</button>';
-        } else if (isCurrent) {
-          btnHtml = '<button type="button" class="btn btn-primary btn-sm" disabled>قيد التطوير (' + rd.activeResearch.remainingWeeks + ' أسبوع)</button>';
-        } else {
-          btnHtml = '<button type="button" class="btn ' + (check.ok ? 'btn-primary' : 'btn-secondary') + ' btn-sm" data-action="rd-start-research" data-id="' + tech.id + '"' + (check.ok ? '' : ' disabled') + '>' +
-            esc(check.ok ? 'بدء البحث الآن' : check.reason) +
-          '</button>';
-        }
+        var btnHtml = unlocked
+          ? '<button type="button" class="btn btn-secondary btn-sm" disabled>مفعّلة في جميع هواتفك ✓</button>'
+          : (isCurrent
+              ? '<button type="button" class="btn btn-primary btn-sm" disabled>قيد التطوير (' + rd.activeResearch.remainingWeeks + ' أسبوع)</button>'
+              : '<button type="button" class="btn ' + (check.ok ? 'btn-primary' : 'btn-secondary') + ' btn-sm" data-action="rd-start-research" data-id="' + tech.id + '"' + (check.ok ? '' : ' disabled') + '>' + esc(check.ok ? 'بدء البحث الآن' : check.reason) + '</button>');
 
         html += '<div class="' + cardCls + '">' +
-          '<div class="rd-tech-head">' +
-            '<div class="rd-tech-title">' + esc(tech.name) + '</div>' +
-            statusBadge +
-          '</div>' +
+          '<div class="rd-tech-head"><div class="rd-tech-title">' + esc(tech.name) + '</div>' + statusBadge + '</div>' +
           '<div class="stat-hint">' + esc(tech.desc) + '</div>' +
           '<div class="rd-effect-box">' + esc(tech.effectLabel) + '</div>' +
           '<div class="rd-cost-row">' +
@@ -191,9 +189,7 @@
             '<div class="compact-pill"><span class="compact-pill-label">التكلفة</span><span class="compact-pill-val">' + fmtMoney(tech.cashCost) + '</span></div>' +
             '<div class="compact-pill"><span class="compact-pill-label">المدة</span><span class="compact-pill-val">' + effWeeks + ' أ</span></div>' +
           '</div>' +
-          reqLine +
-          patentLine +
-          btnHtml +
+          reqLine + patentLine + btnHtml +
         '</div>';
       }
 

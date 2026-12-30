@@ -1,5 +1,5 @@
 /* =========================================================
-   نظام الحفظ القابل للترقية (Save Manager — Migration v1 -> v12)
+   نظام الحفظ القابل للترقية (Save Manager — Migration v1 -> v19)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -45,6 +45,85 @@
       if (!Array.isArray(d.rd.patents)) d.rd.patents = [];
       if (d.rd.activeResearch === undefined) d.rd.activeResearch = null;
       d.meta.schemaVersion = 12;
+      return d;
+    },
+    12: function (d) {
+      if (!d.market) d.market = {};
+      if (!Array.isArray(d.market.rivals)) d.market.rivals = [];
+      if (typeof d.market.playerMarketSharePct !== 'number') d.market.playerMarketSharePct = 0;
+      d.meta.schemaVersion = 13;
+      return d;
+    },
+    13: function (d) {
+      if (!d.market) d.market = {};
+      if (!Array.isArray(d.market.activeEvents)) d.market.activeEvents = [];
+      if (!Array.isArray(d.market.awards)) d.market.awards = [];
+      if (!d.market.segmentLeaders) d.market.segmentLeaders = {};
+      if (d.market.pendingAwardCeremonyId === undefined) d.market.pendingAwardCeremonyId = null;
+      if (d.catalog && Array.isArray(d.catalog.releasedPhones)) {
+        for (var i = 0; i < d.catalog.releasedPhones.length; i++) {
+          if (!Array.isArray(d.catalog.releasedPhones[i].awardsWon)) d.catalog.releasedPhones[i].awardsWon = [];
+        }
+      }
+      d.meta.schemaVersion = 14;
+      return d;
+    },
+    14: function (d) {
+      if (!d.supplyChain) d.supplyChain = {};
+      if (!Array.isArray(d.supplyChain.customSoCs)) d.supplyChain.customSoCs = [];
+      if (d.supplyChain.activeSoCProject === undefined) d.supplyChain.activeSoCProject = null;
+      d.meta.schemaVersion = 15;
+      return d;
+    },
+    15: function (d) {
+      if (d.projects && Array.isArray(d.projects.activeProjects)) {
+        for (var p = 0; p < d.projects.activeProjects.length; p++) {
+          var prj = d.projects.activeProjects[p];
+          if (!prj.formFactor) prj.formFactor = 'slab';
+          if (!prj.foldable) prj.foldable = { hingeId: 'hinge_waterdrop', utgId: 'utg_std', coverDisplayId: 'cover_full' };
+        }
+      }
+      if (d.catalog && Array.isArray(d.catalog.releasedPhones)) {
+        for (var r = 0; r < d.catalog.releasedPhones.length; r++) {
+          if (!d.catalog.releasedPhones[r].formFactor) d.catalog.releasedPhones[r].formFactor = 'slab';
+        }
+      }
+      d.meta.schemaVersion = 16;
+      return d;
+    },
+    16: function (d) {
+      if (!d.company) d.company = {};
+      if (!Array.isArray(d.company.ecosystem)) d.company.ecosystem = [];
+      if (d.company.activeEcoProject === undefined) d.company.activeEcoProject = null;
+      d.meta.schemaVersion = 17;
+      return d;
+    },
+    17: function (d) {
+      if (!d.office) d.office = {};
+      if (!d.office.mapId) d.office.mapId = 'garage_v1';
+      if (!Array.isArray(d.office.unlockedRooms)) d.office.unlockedRooms = ['main_desk', 'design_corner'];
+      if (!d.office.stationLevels || typeof d.office.stationLevels !== 'object') d.office.stationLevels = {};
+      var keys = ['management', 'design', 'hardware', 'software', 'rd', 'finance'];
+      for (var k = 0; k < keys.length; k++) {
+        if (typeof d.office.stationLevels[keys[k]] !== 'number') d.office.stationLevels[keys[k]] = 1;
+      }
+      d.meta.schemaVersion = 18;
+      return d;
+    },
+    18: function (d) {
+      if (!d.staff || typeof d.staff !== 'object') d.staff = {};
+      var rIds = ['designer', 'hardware', 'software', 'finance'];
+      for (var i = 0; i < rIds.length; i++) {
+        var r = d.staff[rIds[i]] || {};
+        d.staff[rIds[i]] = {
+          controller: r.controller || 'player',
+          playerId: r.playerId || null,
+          assigneeName: r.assigneeName || '',
+          aiLevel: typeof r.aiLevel === 'number' ? r.aiLevel : 0,
+          hiredDateText: r.hiredDateText || ''
+        };
+      }
+      d.meta.schemaVersion = 19;
       return d;
     }
   };

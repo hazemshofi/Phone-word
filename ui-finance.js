@@ -1,5 +1,5 @@
 /* =========================================================
-   واجهة النظام المالي والبنك والقروض وبراءات الاختراع وميزانية R&D (Batch 12B)
+   واجهة النظام المالي والبنك والقروض وبراءات الاختراع والمنظومة والمقر والفرق (Batch 19B-1)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -74,11 +74,24 @@
     var offers = PW.Finance.getAvailableLoanOffers(st);
     var activeLoans = fin.loans || [];
     var patentVal = val.patentValue || 0;
+    var ecoVal = val.ecosystemValue || 0;
+    var officeVal = val.officeValue || 0;
     var patentRoyalties = burn.patentRoyalties || 0;
+    var ecoProfit = burn.ecoProfit || 0;
     var rdBudget = burn.rdBudget || 0;
+    var staffSalaries = burn.staffSalaries || 0;
+
+    var offMods = (PW.Office && PW.Office.getOfficeModifiers) ? PW.Office.getOfficeModifiers(st) : { warehouseDiscountMult: 1, loanRateDiscountPct: 0 };
+    var whDiscPct = Math.round((1 - (offMods.warehouseDiscountMult || 1)) * 100);
+    var loanDiscPct = offMods.loanRateDiscountPct || 0;
 
     var runwayTxt = health.runwayWeeks >= 999 ? '∞' : (health.runwayWeeks + ' أسبوع');
     var runwayCls = health.runwayWeeks < 6 ? 'bad' : (health.runwayWeeks < 14 ? 'warn' : 'good');
+
+    var brandSubParts = [];
+    if (officeVal > 0) brandSubParts.push(fmtMoney(officeVal) + ' مقر');
+    if (patentVal > 0) brandSubParts.push(fmtMoney(patentVal) + ' براءات');
+    if (ecoVal > 0) brandSubParts.push(fmtMoney(ecoVal) + ' منظومة');
 
     var valuationHtml = '<div class="valuation-banner">' +
       '<div class="valuation-top">' +
@@ -94,22 +107,29 @@
       '<div class="stats-grid">' +
         '<div class="stat-box"><span class="stat-label">السيولة النقدية</span><span class="stat-value ltr" style="color:' + (val.cash < 0 ? 'var(--danger)' : 'var(--success)') + ';">' + fmtMoney(val.cash) + '</span></div>' +
         '<div class="stat-box"><span class="stat-label">قيمة المخزون (BOM)</span><span class="stat-value ltr">' + fmtMoney(val.inventoryValue) + '</span></div>' +
-        '<div class="stat-box"><span class="stat-label">العلامة والبراءات</span><span class="stat-value ltr" style="color:var(--info);">' + fmtMoney(val.brandValue) + '</span>' + (patentVal > 0 ? '<span class="stat-hint">تشمل ' + fmtMoney(patentVal) + ' براءات</span>' : '') + '</div>' +
+        '<div class="stat-box"><span class="stat-label">العلامة والأصول</span><span class="stat-value ltr" style="color:var(--info);">' + fmtMoney(val.brandValue) + '</span>' + (brandSubParts.length ? '<span class="stat-hint">' + esc(brandSubParts.join(' • ')) + '</span>' : '') + '</div>' +
         '<div class="stat-box"><span class="stat-label">إجمالي الديون</span><span class="stat-value ltr" style="color:' + (val.totalDebt > 0 ? 'var(--danger)' : 'var(--text-primary)') + ';">' + fmtMoney(val.totalDebt) + '</span></div>' +
       '</div>' +
     '</div>';
 
+    var passiveIncome = patentRoyalties + ecoProfit;
+    var finRoomNote = (whDiscPct > 0 || loanDiscPct > 0)
+      ? (' • خصم قاعة المالية: مستودع -' + whDiscPct + '% وفوائد -' + loanDiscPct + '%')
+      : '';
+
     var burnHtml = '<div class="card">' +
       '<div class="card-header">' +
-        '<div><h2 class="card-title">التدفق الأسبوعي والمصاريف الثابتة</h2><p class="card-subtitle">إجمالي الالتزامات: <strong style="direction:ltr;color:var(--danger);">-' + fmtMoney(burn.totalWeeklyBurn) + '/أ</strong>' + (patentRoyalties > 0 ? (' • إتاوات براءات: <strong style="direction:ltr;color:var(--success);">+' + fmtMoney(patentRoyalties) + '/أ</strong>') : '') + '</p></div>' +
+        '<div><h2 class="card-title">التدفق الأسبوعي والمصاريف الثابتة</h2><p class="card-subtitle">إجمالي الالتزامات: <strong style="direction:ltr;color:var(--danger);">-' + fmtMoney(burn.totalWeeklyBurn) + '/أ</strong>' + (passiveIncome > 0 ? (' • دخل جانبي: <strong style="direction:ltr;color:var(--success);">+' + fmtMoney(passiveIncome) + '/أ</strong>') : '') + esc(finRoomNote) + '</p></div>' +
         '<span class="badge badge-info">ربع حالي: +' + fmtMoney(fin.quarterIncome) + ' / -' + fmtMoney(fin.quarterExpense) + '</span>' +
       '</div>' +
-      '<div class="burn-breakdown-grid cols-fin">' +
-        '<div class="compact-pill"><span class="compact-pill-label">إيجار ومقر</span><span class="compact-pill-val">-' + fmtMoney(burn.overhead) + '</span></div>' +
+      '<div class="burn-breakdown-grid cols-fin-7">' +
+        '<div class="compact-pill"><span class="compact-pill-label">مقر وغرف</span><span class="compact-pill-val">-' + fmtMoney(burn.overhead) + '</span></div>' +
+        '<div class="compact-pill"><span class="compact-pill-label">رواتب الفرق</span><span class="compact-pill-val ' + (staffSalaries > 0 ? 'warn' : '') + '">-' + fmtMoney(staffSalaries) + '</span></div>' +
         '<div class="compact-pill"><span class="compact-pill-label">مستودع (' + burn.unsoldUnits.toLocaleString('en-US') + ')</span><span class="compact-pill-val ' + (burn.warehouse > 1200 ? 'warn' : '') + '">-' + fmtMoney(burn.warehouse) + '</span></div>' +
         '<div class="compact-pill"><span class="compact-pill-label">أقساط قروض</span><span class="compact-pill-val ' + (burn.loanPayments > 0 ? 'bad' : '') + '">-' + fmtMoney(burn.loanPayments) + '</span></div>' +
         '<div class="compact-pill"><span class="compact-pill-label">مختبر R&amp;D</span><span class="compact-pill-val ' + (rdBudget > 0 ? 'warn' : '') + '">-' + fmtMoney(rdBudget) + '</span></div>' +
         '<div class="compact-pill"><span class="compact-pill-label">إتاوات براءات</span><span class="compact-pill-val ' + (patentRoyalties > 0 ? 'good' : '') + '">+' + fmtMoney(patentRoyalties) + '</span></div>' +
+        '<div class="compact-pill"><span class="compact-pill-label">النظام البيئي</span><span class="compact-pill-val ' + (ecoProfit > 0 ? 'good' : '') + '">+' + fmtMoney(ecoProfit) + '</span></div>' +
       '</div>' +
     '</div>';
 
@@ -138,7 +158,7 @@
       activeLoansHtml += '</div></div>';
     }
 
-    var offersHtml = '<div class="card"><div class="card-header"><div><h2 class="card-title">البنوك وعروض التمويل</h2><p class="card-subtitle">تتغيّر نسبة الفائدة تلقائياً حسب تصنيفك الائتماني الحالي (' + health.creditScore + ')</p></div></div><div class="loan-grid">';
+    var offersHtml = '<div class="card"><div class="card-header"><div><h2 class="card-title">البنوك وعروض التمويل</h2><p class="card-subtitle">تتغيّر نسبة الفائدة تلقائياً حسب تصنيفك الائتماني (' + health.creditScore + ')' + (loanDiscPct > 0 ? (' وخصم قاعة المالية (-' + loanDiscPct + '%)') : '') + '</p></div></div><div class="loan-grid">';
     for (var o = 0; o < offers.length; o++) {
       var of = offers[o];
       offersHtml += '<div class="loan-card' + (of.canTake ? '' : ' locked') + '">' +

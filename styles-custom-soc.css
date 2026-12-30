@@ -1,0 +1,133 @@
+/* =========================================================
+   واجهة مصنع المعالج الخاص (Custom SoC Studio — Batch 15B)
+   ========================================================= */
+
+.rd-mode-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 5px;
+}
+
+.rd-mode-btn {
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rd-mode-btn.active {
+  background: linear-gradient(135deg, var(--accent), #60a5fa);
+  color: #031525;
+}
+
+.rd-mode-btn.active .badge {
+  background: rgba(3, 21, 37, 0.2);
+  color: #031525;
+}
+
+/* بطاقة تصنيع الشريحة الجارية (Tape-out) */
+.soc-active-card {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.16), var(--bg-card) 65%);
+  border: 2px solid var(--warning);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* شبكة المعالجات الخاصة المصنّعة */
+.soc-owned-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+@media (min-width: 620px) {
+  .soc-owned-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.soc-owned-card {
+  background: linear-gradient(160deg, rgba(251, 191, 36, 0.12), var(--bg-card) 52%);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-right: 4px solid var(--warning);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* معاينة قالب السيليكون (Silicon Die Preview) */
+.soc-die-preview-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  flex-wrap: wrap;
+}
+
+.soc-die-svg-box {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.soc-die-svg-box svg {
+  width: 82px;
+  height: 82px;
+}
+
+.soc-live-kpis {
+  flex: 1;
+  min-width: 200px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+@media (min-width: 520px) {
+  .soc-live-kpis {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.soc-dev-cost-bar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* تمييز المعالجات الخاصة داخل الاستوديو (تبويب العتاد) */
+.part-btn.custom-soc-part {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.11), var(--bg-surface));
+}
+
+.part-btn.custom-soc-part.selected {
+  border-color: var(--warning);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), var(--accent-soft));
+}

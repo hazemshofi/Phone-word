@@ -1,5 +1,5 @@
 /* =========================================================
-   واجهة استوديو التصميم V2 والعتاد والنظام والصوتيات والمختبر (Batch 12B)
+   واجهة استوديو التصميم V2 والقابل للطي والعتاد والنظام ومجلس الإدارة (Batch 19B-2)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -32,6 +32,9 @@
       var stageBadge = p.stage === 'lab_certified'
         ? '<span class="badge badge-success">معتمد مخبرياً ✓ (' + (p.labReport ? p.labReport.overallScore : '') + ')</span>'
         : '<span class="badge badge-accent">قيد الهندسة</span>';
+      var ffBadge = m.formFactor === 'fold'
+        ? '<span class="badge badge-warning">كتابي Fold</span>'
+        : (m.formFactor === 'flip' ? '<span class="badge badge-warning">صدفي Flip</span>' : '');
       var spBadgeCls = m.isOvercrowded ? 'badge-danger' : 'badge-info';
       var supDeltaTag = m.supplyCostDelta < 0
         ? '<span class="badge badge-success">وفر عقود -$' + Math.abs(m.supplyCostDelta) + '</span>'
@@ -39,18 +42,30 @@
       var rdTag = m.rdUnlockedCount > 0
         ? '<span class="badge badge-accent">R&amp;D ×' + m.rdUnlockedCount + (m.rdCostSavings > 0 ? (' (-$' + m.rdCostSavings + ')') : '') + '</span>'
         : '';
+      var customChipTag = m.isCustomSoC
+        ? '<span class="badge badge-warning">★ ' + esc(m.customSoCName) + '</span>'
+        : '';
+      var brRep = p.boardroom && p.boardroom.lastReport;
+      var brBadge = brRep
+        ? (brRep.approved
+            ? '<span class="badge badge-success">🏛️ مجلس ' + brRep.consensusScore + '%</span>'
+            : (brRep.rejectCount > 0 ? '<span class="badge badge-danger">🏛️ رفض ×' + brRep.rejectCount + '</span>' : '<span class="badge badge-warning">🏛️ مجلس ' + brRep.consensusScore + '%</span>'))
+        : '';
 
       html += '<div class="project-card" style="' + (isSel ? 'border-color:var(--accent);background:var(--accent-soft);' : '') + '">' +
         '<div class="project-mini-info">' +
-          '<div style="font-weight:800;font-size:0.95rem;">' + esc(p.name) + ' ' + stageBadge + '</div>' +
+          '<div style="font-weight:800;font-size:0.95rem;">' + esc(p.name) + ' ' + ffBadge + ' ' + stageBadge + '</div>' +
           '<div class="project-tags">' +
             '<span class="badge ' + spBadgeCls + '">امتلاء ' + m.spaceUsagePct + '%</span>' +
             '<span class="badge badge-success">BOM $' + m.totalBomCost + '</span>' +
+            brBadge +
+            customChipTag +
             supDeltaTag +
             rdTag +
           '</div>' +
         '</div>' +
         '<div class="btn-row">' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-action="open-boardroom-modal" data-id="' + p.id + '">🏛️ المجلس</button>' +
           (isSel ? '' : '<button type="button" class="btn btn-primary btn-sm" data-action="project-select" data-id="' + p.id + '">تحرير</button>') +
           '<button type="button" class="btn btn-danger btn-sm" data-action="project-delete" data-id="' + p.id + '">حذف</button>' +
         '</div>' +
@@ -79,30 +94,45 @@
     for (var i = 0; i < angleBtns.length; i++) angleBtns[i].classList.toggle('active', angleBtns[i].getAttribute('data-angle') === angle);
 
     document.getElementById('studio-svg-stage').innerHTML = PW.PhonePreview.renderSVG(project, metrics, angle, rt.labVisualEffect);
-    document.getElementById('studio-dim-caption').textContent =
-      project.design.lengthMm.toFixed(1) + ' × ' + project.design.widthMm.toFixed(1) + ' × ' + project.design.thicknessMm.toFixed(1) + ' mm';
+    document.getElementById('studio-dim-caption').textContent = metrics.isFoldable
+      ? (project.design.lengthMm.toFixed(1) + ' × ' + project.design.widthMm.toFixed(1) + ' • مطوي ' + metrics.foldedThicknessMm + ' / مفتوح ' + metrics.unfoldedThicknessMm + ' mm')
+      : (project.design.lengthMm.toFixed(1) + ' × ' + project.design.widthMm.toFixed(1) + ' × ' + project.design.thicknessMm.toFixed(1) + ' mm');
 
     var firstFlag = metrics.flags[0] || { level: 'good', text: 'توازن شامل ممتاز' };
     var bomDeltaLabel = metrics.supplyCostDelta < 0
       ? (' (-$' + Math.abs(metrics.supplyCostDelta) + ')')
       : (metrics.supplyCostDelta > 0 ? (' (+$' + metrics.supplyCostDelta + ')') : '');
 
+    var pill4Label = metrics.isFoldable ? 'التجعد • الطي' : 'الجاذبية • السلاسة';
+    var pill4Val = metrics.isFoldable
+      ? (metrics.creaseScore + '/100 • ' + metrics.foldCyclesK + 'K')
+      : (metrics.designAppeal + ' • UX ' + metrics.uxScore);
+    var pill4Cls = metrics.isFoldable
+      ? scoreClass(Math.min(metrics.creaseScore, metrics.hingeDurabilityScore))
+      : scoreClass(Math.min(metrics.designAppeal, metrics.uxScore));
+
     var compactHtml = '' +
       '<div class="compact-mini-grid">' +
         '<div class="compact-pill"><span class="compact-pill-label">امتلاء الداخل</span><span class="compact-pill-val ' + spaceClass(metrics.spaceUsagePct) + '">' + metrics.spaceUsagePct + '% (' + metrics.usedVolCm3 + '/' + metrics.usableVolCm3 + ')</span></div>' +
         '<div class="compact-pill"><span class="compact-pill-label">التكلفة • الوزن</span><span class="compact-pill-val">$' + metrics.totalBomCost + bomDeltaLabel + ' • ' + metrics.estTotalWeightG + 'g</span></div>' +
         '<div class="compact-pill"><span class="compact-pill-label">الحرارة • الصوت</span><span class="compact-pill-val ' + scoreClass(Math.min(metrics.stabilityPct, metrics.audioScore)) + '">' + metrics.stabilityPct + '% • ♪ ' + metrics.audioScore + '</span></div>' +
-        '<div class="compact-pill"><span class="compact-pill-label">الجاذبية • السلاسة</span><span class="compact-pill-val ' + scoreClass(Math.min(metrics.designAppeal, metrics.uxScore)) + '">' + metrics.designAppeal + ' • UX ' + metrics.uxScore + '</span></div>' +
+        '<div class="compact-pill"><span class="compact-pill-label">' + pill4Label + '</span><span class="compact-pill-val ' + pill4Cls + '">' + pill4Val + '</span></div>' +
       '</div>' +
       '<div class="compact-flag-line ' + firstFlag.level + '" title="' + esc(firstFlag.text) + '">' + esc(firstFlag.text) + '</div>';
 
     document.getElementById('studio-compact-metrics').innerHTML = compactHtml;
 
     var supParts = [];
+    if (metrics.isFoldable) supParts.push('طي +$' + metrics.foldableCost);
+    if (metrics.isCustomSoC) supParts.push('★ سيليكون خاص');
     if (metrics.supplyCostDelta < 0) supParts.push('عقود -$' + Math.abs(metrics.supplyCostDelta));
     else if (metrics.supplyCostDelta > 0) supParts.push('توريد +$' + metrics.supplyCostDelta);
-    if (metrics.rdCostSavings > 0) supParts.push('R&D -$' + metrics.rdCostSavings);
+    if (metrics.rdCostSavings > 0) supParts.push('خصم -$' + metrics.rdCostSavings);
     if (!supParts.length) supParts.push('هيكل $' + metrics.chassisCost + ' • عتاد $' + metrics.hardwareCost);
+
+    var sixthTile = metrics.isFoldable
+      ? '<div class="phys-tile"><div class="phys-head"><span>المفصلة والتجعد والطي</span><span>' + metrics.creaseScore + '/100</span></div><div class="progress-track"><div class="progress-fill ' + scoreClass(Math.min(metrics.creaseScore, metrics.hingeDurabilityScore)) + '" style="width:' + metrics.creaseScore + '%"></div></div><div class="stat-hint">' + metrics.foldCyclesK + 'K طية • شاشة ' + metrics.screenInches + '" / غلاف ' + metrics.coverScreenInches + '"</div></div>'
+      : '<div class="phys-tile"><div class="phys-head"><span>الجاذبية والنظام والمتانة</span><span>' + metrics.designAppeal + '/100</span></div><div class="progress-track"><div class="progress-fill ' + scoreClass(metrics.designAppeal) + '" style="width:' + metrics.designAppeal + '%"></div></div><div class="stat-hint">UX ' + metrics.uxScore + ' • كاميرا ' + metrics.cameraScore + ' • صلابة ' + metrics.rigidityScore + '</div></div>';
 
     var physHtml = '' +
       '<div class="phys-tile"><div class="phys-head"><span>امتلاء الغرفة المغلقة</span><span>' + metrics.spaceUsagePct + '%</span></div><div class="phys-val">' + metrics.usedVolCm3 + ' / ' + metrics.usableVolCm3 + ' cm³</div><div class="progress-track"><div class="progress-fill ' + spaceClass(metrics.spaceUsagePct) + '" style="width:' + Math.min(100, metrics.spaceUsagePct) + '%"></div></div></div>' +
@@ -110,13 +140,105 @@
       '<div class="phys-tile"><div class="phys-head"><span>الأداء والثبات الحراري</span><span>' + metrics.stabilityPct + '%</span></div><div class="progress-track"><div class="progress-fill ' + scoreClass(metrics.stabilityPct) + '" style="width:' + metrics.stabilityPct + '%"></div></div><div class="stat-hint">أداء ' + metrics.sustainedPerfScore + ' • شريحة ' + metrics.socPeakTempC + '°C • ظهر ' + metrics.skinTempC + '°C</div></div>' +
       '<div class="phys-tile"><div class="phys-head"><span>البطارية والشحن</span><span>' + metrics.sotDailyHours + ' س</span></div><div class="progress-track"><div class="progress-fill ' + scoreClass(metrics.enduranceScore) + '" style="width:' + metrics.enduranceScore + '%"></div></div><div class="stat-hint">' + metrics.batteryMah + 'mAh • شحن ' + metrics.chargeFullMinutes + ' د • لعب ' + metrics.sotGamingHours + ' س</div></div>' +
       '<div class="phys-tile"><div class="phys-head"><span>الصوتيات والاهتزاز</span><span>' + metrics.audioScore + ' / ' + metrics.hapticsScore + '</span></div><div class="progress-track"><div class="progress-fill ' + scoreClass(metrics.audioHapticsScore) + '" style="width:' + metrics.audioHapticsScore + '%"></div></div><div class="stat-hint">' + metrics.loudnessDb + 'dB • Bass ' + metrics.bassDepthScore + ' • استجابة ' + metrics.hapticResponseMs + 'ms</div></div>' +
-      '<div class="phys-tile"><div class="phys-head"><span>الجاذبية والنظام والمتانة</span><span>' + metrics.designAppeal + '/100</span></div><div class="progress-track"><div class="progress-fill ' + scoreClass(metrics.designAppeal) + '" style="width:' + metrics.designAppeal + '%"></div></div><div class="stat-hint">UX ' + metrics.uxScore + ' • كاميرا ' + metrics.cameraScore + ' • صلابة ' + metrics.rigidityScore + '</div></div>';
+      sixthTile;
 
     document.getElementById('studio-physics-grid').innerHTML = physHtml;
 
     var flagsHtml = '';
     for (var f = 0; f < metrics.flags.length; f++) flagsHtml += '<div class="flag-alert ' + metrics.flags[f].level + '">' + esc(metrics.flags[f].text) + '</div>';
     document.getElementById('studio-physics-flags').innerHTML = flagsHtml;
+  }
+
+  function renderFoldableSummaryBar(project) {
+    var box = document.getElementById('fl-live-summary');
+    if (!box || !PW.FoldablesData) return;
+    var metrics = PW.DesignStudio.getLiveMetrics(project);
+
+    if (!metrics.isFoldable) {
+      box.innerHTML = '' +
+        '<div style="font-weight:800;font-size:0.9rem;">هذا المشروع بهيكل تقليدي (Slab) حالياً</div>' +
+        '<div class="stat-hint">حوّل نمط الهيكل من الأعلى (أو من الأزرار التالية) إلى <strong>صدفي Flip</strong> أو <strong>كتابي Fold</strong> لتفعيل هندسة المفصلة والزجاج المرن UTG وشاشة الغلاف الخارجية!</div>' +
+        '<div class="btn-row" style="margin-top:4px;">' +
+          '<button type="button" class="btn btn-primary btn-sm" data-action="project-set-form-factor" data-value="flip">تحويل إلى صدفي (Flip)</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-action="project-set-form-factor" data-value="fold">تحويل إلى كتابي (Fold)</button>' +
+        '</div>';
+      return;
+    }
+
+    var gapLabel = metrics.hingeGapMm > 0 ? ('فجوة ' + metrics.hingeGapMm + ' مم') : 'إغلاق Zero-Gap ✓';
+    box.innerHTML = '' +
+      '<div class="slider-top"><span class="slider-label">ملخص هندسة الطي (' + esc(metrics.formFactorName) + ')</span><span class="badge badge-warning" style="direction:ltr;">+$' + metrics.foldableCost + ' • ' + (metrics.volumeBreakdown.foldMechanism || 0) + ' cm³</span></div>' +
+      '<div class="lab-mini-row">' +
+        '<div class="compact-pill"><span class="compact-pill-label">إخفاء التجعد</span><span class="compact-pill-val ' + scoreClass(metrics.creaseScore) + '">' + metrics.creaseScore + '/100</span></div>' +
+        '<div class="compact-pill"><span class="compact-pill-label">عمر الطي</span><span class="compact-pill-val ' + scoreClass(metrics.hingeDurabilityScore) + '">' + metrics.foldCyclesK + 'K طية</span></div>' +
+        '<div class="compact-pill"><span class="compact-pill-label">داخلي / غلاف</span><span class="compact-pill-val">' + metrics.screenInches + '" / ' + metrics.coverScreenInches + '"</span></div>' +
+      '</div>' +
+      '<div class="stat-hint">السمك مطوي ' + metrics.foldedThicknessMm + ' مم • مفتوح ' + metrics.unfoldedThicknessMm + ' مم • ' + esc(gapLabel) + ' • شاهد المفصلة بزاوية الجانب والواجهة وأشعة X!</div>';
+  }
+
+  function renderFoldableControls(project) {
+    if (!PW.FoldablesData) return;
+    var ffId = project.formFactor || 'slab';
+    var fl = PW.Physics.normalizeFoldable(project.foldable);
+
+    var ffGrid = document.getElementById('studio-formfactor-grid');
+    if (ffGrid) {
+      var ffHtml = '', ffs = PW.FoldablesData.FORM_FACTORS;
+      for (var i = 0; i < ffs.length; i++) {
+        var f = ffs[i];
+        var priceTag = f.extraCost > 0 ? ('+$' + f.extraCost) : 'قياسي';
+        ffHtml += '<button type="button" class="ff-btn' + (ffId === f.id ? ' selected' : '') + '" data-action="project-set-form-factor" data-value="' + f.id + '">' +
+          '<span class="ff-btn-title">' + esc(f.shortName) + '</span>' +
+          '<span class="ff-btn-sub">' + esc(priceTag) + '</span>' +
+        '</button>';
+      }
+      ffGrid.innerHTML = ffHtml;
+    }
+
+    var foldTabBtn = document.getElementById('studio-tab-foldable');
+    if (foldTabBtn) {
+      foldTabBtn.classList.toggle('fold-tab-highlight', ffId !== 'slab');
+      foldTabBtn.textContent = ffId === 'fold' ? 'الطي (Fold)' : (ffId === 'flip' ? 'الطي (Flip)' : 'الطي');
+    }
+
+    renderFoldableSummaryBar(project);
+
+    var controlsWrap = document.getElementById('fl-controls-wrap');
+    if (controlsWrap) controlsWrap.classList.toggle('hidden', ffId === 'slab');
+    if (ffId === 'slab') return;
+
+    var hHtml = '', hinges = PW.FoldablesData.HINGE_TYPES;
+    for (var h = 0; h < hinges.length; h++) {
+      var hg = hinges[h];
+      hHtml += '<button type="button" class="part-btn' + (fl.hingeId === hg.id ? ' selected' : '') + '" data-action="foldable-set" data-field="hingeId" data-value="' + hg.id + '">' +
+        '<div class="part-title">' + esc(hg.name) + ' <span class="badge badge-info">+$' + hg.cost + '</span></div>' +
+        '<div class="part-meta">' + hg.foldCyclesK + 'K طية • ' + (hg.gapMm > 0 ? ('فجوة ' + hg.gapMm + 'مم') : 'Zero-Gap') + ' • ' + hg.volumeCm3 + ' سم³ • ' + (hg.allowsIP54 ? 'يدعم IP54' : 'بلا IP54') + '</div>' +
+        '<div class="part-meta">' + esc(hg.desc) + '</div>' +
+      '</button>';
+    }
+    document.getElementById('fl-hinge-grid').innerHTML = hHtml;
+
+    var uHtml = '', utgs = PW.FoldablesData.UTG_LAYERS;
+    for (var u = 0; u < utgs.length; u++) {
+      var ug = utgs[u];
+      uHtml += '<button type="button" class="part-btn' + (fl.utgId === ug.id ? ' selected' : '') + '" data-action="foldable-set" data-field="utgId" data-value="' + ug.id + '">' +
+        '<div class="part-title">' + esc(ug.name) + ' <span class="badge badge-info">+$' + ug.cost + '</span></div>' +
+        '<div class="part-meta">إخفاء تجعد ' + (ug.creaseBonus >= 0 ? '+' : '') + ug.creaseBonus + ' • متانة ' + (ug.durabilityBonus >= 0 ? '+' : '') + ug.durabilityBonus + '</div>' +
+        '<div class="part-meta">' + esc(ug.desc) + '</div>' +
+      '</button>';
+    }
+    document.getElementById('fl-utg-grid').innerHTML = uHtml;
+
+    var cHtml = '', covers = PW.FoldablesData.COVER_DISPLAYS;
+    for (var c = 0; c < covers.length; c++) {
+      var cv = covers[c];
+      cHtml += '<button type="button" class="part-btn' + (fl.coverDisplayId === cv.id ? ' selected' : '') + '" data-action="foldable-set" data-field="coverDisplayId" data-value="' + cv.id + '">' +
+        '<div class="part-title">' + esc(cv.name) + ' <span class="badge badge-info">+$' + cv.cost + '</span></div>' +
+        '<div class="part-meta">طاقة +' + cv.powerW + 'W • مساحة ' + cv.volumeCm3 + ' سم³ • فخامة +' + cv.prestigeBonus + '</div>' +
+        '<div class="part-meta">' + esc(cv.desc) + '</div>' +
+      '</button>';
+    }
+    document.getElementById('fl-cover-grid').innerHTML = cHtml;
   }
 
   function renderHardwareVolumeBar(project) {
@@ -128,6 +250,7 @@
     var vb = metrics.volumeBreakdown, pct = metrics.spaceUsagePct, cls = spaceClass(pct);
     var freeLabel = metrics.freeVolCm3 >= 0 ? ('متبقي ' + metrics.freeVolCm3.toFixed(1) + ' cm³') : ('فائض زائد +' + Math.abs(metrics.freeVolCm3).toFixed(1) + ' cm³!');
     var badgeCls = pct > 100 ? 'badge-danger' : (pct >= 90 ? 'badge-warning' : 'badge-success');
+    var foldPill = metrics.isFoldable ? ('<span class="badge badge-warning">مفصلة وغلاف ' + (vb.foldMechanism || 0) + ' سم³</span>') : '';
 
     meterEl.innerHTML = '' +
       '<div class="slider-top" style="margin-bottom:6px;"><span class="slider-label">عداد الغرفة المغلقة (الحجم الداخلي)</span><span class="badge ' + badgeCls + '" style="direction:ltr;">' + pct + '% • ' + metrics.usedVolCm3 + '/' + metrics.usableVolCm3 + ' cm³</span></div>' +
@@ -136,10 +259,11 @@
         '<span class="badge badge-info">بطارية ' + vb.battery + ' سم³</span>' +
         '<span class="badge badge-info">تبريد ' + vb.cooling + ' سم³</span>' +
         '<span class="badge badge-accent">صوت واهتزاز ' + (vb.audioHaptics || 2.6) + ' سم³</span>' +
+        foldPill +
         '<span class="badge badge-info">كاميرات ' + vb.cameras + ' سم³</span>' +
-        '<span class="badge badge-info">معالج ولوحة ' + (vb.socMem + vb.board + vb.other).toFixed(1) + ' سم³</span>' +
+        '<span class="badge badge-info">معالج ولوحة ' + (vb.socMem + vb.board + Math.max(0, vb.other - (vb.foldMechanism || 0))).toFixed(1) + ' سم³</span>' +
       '</div>' +
-      '<div class="slider-top" style="flex-wrap:wrap;gap:6px;"><span class="stat-hint">' + esc(freeLabel) + ' • أقصى بطارية: ~' + metrics.maxBatteryEstMah + ' mAh</span><div class="btn-row"><button type="button" class="btn btn-secondary btn-sm" data-action="hw-fit-battery">ضبط البطارية</button><button type="button" class="btn btn-secondary btn-sm" data-action="go-suppliers">المورّدون</button><button type="button" class="btn btn-secondary btn-sm" data-action="go-rd">مختبر R&amp;D (' + (metrics.rdUnlockedCount || 0) + ')</button></div></div>';
+      '<div class="slider-top" style="flex-wrap:wrap;gap:6px;"><span class="stat-hint">' + esc(freeLabel) + ' • أقصى بطارية: ~' + metrics.maxBatteryEstMah + ' mAh</span><div class="btn-row"><button type="button" class="btn btn-secondary btn-sm" data-action="hw-fit-battery">ضبط البطارية</button><button type="button" class="btn btn-secondary btn-sm" data-action="go-custom-soc">★ صمّم معالجك</button><button type="button" class="btn btn-secondary btn-sm" data-action="go-suppliers">المورّدون</button><button type="button" class="btn btn-secondary btn-sm" data-action="go-rd">R&amp;D (' + (metrics.rdUnlockedCount || 0) + ')</button></div></div>';
 
     var batValEl = document.getElementById('val-battery-mah');
     var batRange = document.getElementById('range-battery');
@@ -160,17 +284,24 @@
     var metrics = PW.DesignStudio.getLiveMetrics(project);
     renderHardwareVolumeBar(project);
 
-    var socHtml = '', socs = PW.Components.SOCS;
+    var socHtml = '';
+    var socs = (typeof PW.Components.getAllSoCs === 'function') ? PW.Components.getAllSoCs() : PW.Components.SOCS;
     for (var s = 0; s < socs.length; s++) {
       var sc = socs[s];
-      socHtml += '<button type="button" class="part-btn' + (hw.socId === sc.id ? ' selected' : '') + '" data-action="hw-set" data-field="socId" data-value="' + sc.id + '"><div class="part-title">' + esc(sc.name) + ' ' + effCostBadge(sc.id, sc.cost) + '</div><div class="part-meta">' + esc(sc.supplier) + ' • ' + sc.nodeNm + 'nm • أداء ' + sc.perfScore + ' • حرارة ' + sc.peakPowerW + 'W</div><div class="part-meta">' + esc(sc.desc) + '</div></button>';
+      var isCust = Boolean(sc.isCustom);
+      var custCls = isCust ? ' custom-soc-part' : '';
+      var priceBadge = isCust
+        ? '<span class="badge badge-warning">★ خاص $' + sc.cost + '</span>'
+        : effCostBadge(sc.id, sc.cost);
+      socHtml += '<button type="button" class="part-btn' + custCls + (hw.socId === sc.id ? ' selected' : '') + '" data-action="hw-set" data-field="socId" data-value="' + sc.id + '"><div class="part-title">' + esc(sc.name) + ' ' + priceBadge + '</div><div class="part-meta">' + esc(sc.supplier) + ' • ' + sc.nodeNm + 'nm • أداء ' + sc.perfScore + ' • حرارة ' + sc.peakPowerW + 'W</div><div class="part-meta">' + esc(sc.desc) + '</div></button>';
     }
     document.getElementById('hw-soc-grid').innerHTML = socHtml;
 
     var dispHtml = '', disps = PW.Components.DISPLAYS;
     for (var dp = 0; dp < disps.length; dp++) {
       var di = disps[dp];
-      dispHtml += '<button type="button" class="part-btn' + (hw.displayId === di.id ? ' selected' : '') + '" data-action="hw-set" data-field="displayId" data-value="' + di.id + '"><div class="part-title">' + esc(di.name) + ' ' + effCostBadge(di.id, di.cost) + '</div><div class="part-meta">' + di.type + ' • ' + di.refreshHz + 'Hz • ' + di.nits + ' شمعة • سمك ' + di.thicknessMm + ' مم</div><div class="part-meta">' + esc(di.desc) + '</div></button>';
+      var lcdWarn = (metrics.isFoldable && di.type === 'LCD') ? ' <span class="badge badge-danger">غير مرن</span>' : '';
+      dispHtml += '<button type="button" class="part-btn' + (hw.displayId === di.id ? ' selected' : '') + '" data-action="hw-set" data-field="displayId" data-value="' + di.id + '"><div class="part-title">' + esc(di.name) + ' ' + effCostBadge(di.id, di.cost) + lcdWarn + '</div><div class="part-meta">' + di.type + ' • ' + di.refreshHz + 'Hz • ' + di.nits + ' شمعة • سمك ' + di.thicknessMm + ' مم</div><div class="part-meta">' + esc(di.desc) + '</div></button>';
     }
     document.getElementById('hw-display-grid').innerHTML = dispHtml;
 
@@ -304,7 +435,8 @@
   function renderAudioControls(project) {
     if (!PW.AudioParts) return;
     var au = PW.Physics.normalizeAudio(project.audio);
-    var thinForJack = project.design.thicknessMm < 6.5;
+    var metrics = PW.DesignStudio.getLiveMetrics(project);
+    var thinForJack = metrics.isFoldable ? (metrics.unfoldedThicknessMm < 4.5) : (project.design.thicknessMm < 6.5);
     renderAudioSummaryBar(project);
 
     var spHtml = '', sps = PW.AudioParts.SPEAKER_SETUPS;
@@ -349,7 +481,9 @@
       jackBtn.className = 'btn btn-sm ' + (au.headphoneJack ? (thinForJack ? 'btn-danger' : 'btn-primary') : 'btn-secondary');
     }
     if (jackNote) {
-      jackNote.textContent = thinForJack ? 'تعارض فيزيائي: سمك الهاتف أقل من 6.5 مم؛ زد السمك أولاً لاستيعاب منفذ 3.5mm!' : 'يستهلك 1.15 سم³ ويمنحك وسم HEADPHONE_JACK_HERO لدى اللاعبين والفئة الاقتصادية.';
+      jackNote.textContent = thinForJack
+        ? (metrics.isFoldable ? 'تعارض فيزيائي: نصف الهيكل القابل للطي أنحف من منفذ 3.5mm (يتطلب سمك طي 9.0 مم+).' : 'تعارض فيزيائي: سمك الهاتف أقل من 6.5 مم؛ زد السمك أولاً لاستيعاب منفذ 3.5mm!')
+        : 'يستهلك 1.15 سم³ ويمنحك وسم HEADPHONE_JACK_HERO لدى اللاعبين والفئة الاقتصادية.';
     }
   }
 
@@ -413,10 +547,12 @@
 
   function renderStudioControls(project) {
     var d = project.design, subTab = PW.State.getRuntime().studioSubTab || 'dims';
+    var isFoldable = project.formFactor === 'flip' || project.formFactor === 'fold';
     var tabBtns = document.querySelectorAll('.studio-tab-btn');
     for (var t = 0; t < tabBtns.length; t++) tabBtns[t].classList.toggle('active', tabBtns[t].getAttribute('data-studio-tab') === subTab);
 
     document.getElementById('studio-pane-dims').classList.toggle('hidden', subTab !== 'dims');
+    document.getElementById('studio-pane-foldable').classList.toggle('hidden', subTab !== 'foldable');
     document.getElementById('studio-pane-materials').classList.toggle('hidden', subTab !== 'materials');
     document.getElementById('studio-pane-style').classList.toggle('hidden', subTab !== 'style');
     document.getElementById('studio-pane-hardware').classList.toggle('hidden', subTab !== 'hardware');
@@ -426,6 +562,9 @@
 
     var nameInp = document.getElementById('input-project-name');
     if (document.activeElement !== nameInp) nameInp.value = project.name;
+
+    var thickLbl = document.getElementById('label-thickness');
+    if (thickLbl) thickLbl.textContent = isFoldable ? 'السمك (عند الطي)' : 'السمك';
 
     document.getElementById('range-length').value = d.lengthMm; document.getElementById('val-length').textContent = d.lengthMm.toFixed(1) + ' mm';
     document.getElementById('range-width').value = d.widthMm; document.getElementById('val-width').textContent = d.widthMm.toFixed(1) + ' mm';
@@ -463,6 +602,7 @@
     for (var fci = 0; fci < fCols.length; fci++) { var fcObj = fCols[fci]; fColHtml += '<button type="button" class="swatch-btn' + (d.frameColorId === fcObj.id ? ' selected' : '') + '" data-action="design-set" data-field="frameColorId" data-value="' + fcObj.id + '" title="' + esc(fcObj.name) + '" style="background:' + fcObj.hex + '"></button>'; }
     document.getElementById('studio-frame-colors').innerHTML = fColHtml;
 
+    renderFoldableControls(project);
     renderDesignV2Controls(project);
     renderHardwareControls(project);
     renderSoftwareControls(project);
@@ -489,6 +629,7 @@
       var project = PW.DesignStudio.getActiveProject();
       if (project) {
         renderStudioPreviewAndPhysics(project);
+        renderFoldableSummaryBar(project);
         renderHardwareVolumeBar(project);
         renderSoftwareSummaryBar(project);
         renderAudioSummaryBar(project);

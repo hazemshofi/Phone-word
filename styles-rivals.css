@@ -1,0 +1,290 @@
+/* =========================================================
+   واجهة الشركات الـ 8 المنافسة والحصة السوقية والمقارنة (Batch 13B)
+   ========================================================= */
+
+/* شريط التبويبات الفرعية داخل السوق (4 تبويبات متجاوبة: 2×2 على الجوال، 4×1 على الشاشات الأكبر) */
+.market-subtabs.cols-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.market-subtabs.cols-4 .market-subtab-btn {
+  padding: 8px 6px;
+  font-size: 0.78rem;
+  flex-direction: row;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+}
+
+@media (min-width: 620px) {
+  .market-subtabs.cols-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .market-subtabs.cols-4 .market-subtab-btn {
+    padding: 10px 8px;
+    font-size: 0.82rem;
+  }
+}
+
+/* جدول ترتيب الحصة السوقية العالمية */
+.rivals-share-strip {
+  display: flex;
+  height: 12px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 12px;
+}
+
+.rivals-share-seg {
+  height: 100%;
+  transition: width 0.28s ease;
+}
+
+.rivals-board-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rival-rank-row {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rival-rank-row.is-player {
+  border: 2px solid var(--accent);
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg-surface));
+}
+
+.rival-rank-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rival-rank-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.rival-rank-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.rival-rank-row.rank-1 .rival-rank-num {
+  background: rgba(251, 191, 36, 0.22);
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.rival-logo-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-input);
+}
+
+.rival-logo-dot svg {
+  width: 18px;
+  height: 18px;
+}
+
+.rival-share-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rival-share-pct {
+  font-size: 1rem;
+  font-weight: 900;
+  direction: ltr;
+  color: var(--text-primary);
+}
+
+.rival-mini-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+@media (min-width: 560px) {
+  .rival-mini-kpis {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* كتالوج هواتف الشركات المنافسة */
+.rival-phones-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .rival-phones-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.rival-phone-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: var(--shadow-card);
+}
+
+.rival-phone-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rival-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+@media (min-width: 480px) {
+  .rival-specs-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* نافذة المقارنة وجهاً لوجه */
+.compare-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.compare-pick-btn {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.compare-pick-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.compare-header-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.compare-head-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.compare-head-box.player-side {
+  border-color: var(--accent);
+}
+
+.compare-head-box svg {
+  height: 74px;
+  width: auto;
+}
+
+.compare-table {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 0.78rem;
+}
+
+.compare-label {
+  text-align: center;
+  color: var(--text-secondary);
+  font-weight: 700;
+  font-size: 0.74rem;
+}
+
+.compare-val {
+  direction: ltr;
+  text-align: center;
+  font-weight: 800;
+}
+
+.compare-val.win {
+  color: var(--success);
+}
+
+.compare-val.lose {
+  color: var(--danger);
+}
+
+.compare-verdict-box {
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  margin-top: 8px;
+}

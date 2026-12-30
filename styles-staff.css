@@ -1,0 +1,248 @@
+/* =========================================================
+   واجهة تقسيم العمل والفرق ومجلس الإدارة (Staff & Boardroom — Batch 19B-1)
+   ========================================================= */
+
+/* ترقية شريط التبديل العلوي داخل المقر لـ 3 تبويبات متجاوبة */
+.dash-subtabs.cols-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.dash-subtabs.cols-3 .dash-subtab-btn {
+  padding: 8px 4px;
+  font-size: 0.76rem;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+}
+
+@media (min-width: 600px) {
+  .dash-subtabs.cols-3 .dash-subtab-btn {
+    flex-direction: row;
+    padding: 10px 8px;
+    font-size: 0.83rem;
+    gap: 6px;
+  }
+}
+
+/* بطاقة الفريق المختصرة في نظرة عامة */
+.staff-mini-card {
+  background: linear-gradient(135deg, rgba(167, 139, 250, 0.12), var(--bg-card) 60%);
+  border: 1px solid rgba(167, 139, 250, 0.36);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* شبكة الأدوار الـ 4 */
+.staff-roles-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .staff-roles-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.staff-role-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-right: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: var(--shadow-card);
+}
+
+.staff-role-card.has-ai {
+  background: linear-gradient(160deg, rgba(56, 189, 248, 0.08), var(--bg-card) 55%);
+}
+
+.staff-role-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.staff-tier-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.staff-tier-btn {
+  text-align: right;
+  padding: 8px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.staff-tier-btn:not(:disabled):hover {
+  border-color: var(--accent);
+}
+
+.staff-tier-btn.current-tier {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.staff-tier-btn.passed-tier {
+  opacity: 0.55;
+}
+
+.staff-tier-btn:disabled:not(.current-tier) {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.staff-tier-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.staff-tier-meta {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.staff-ally-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.staff-ally-row .input-field {
+  flex: 1;
+  min-width: 140px;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+}
+
+/* قاعة اجتماعات مجلس الإدارة (Boardroom Modal & Cards) */
+.boardroom-launcher-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.boardroom-project-row {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.boardroom-hero {
+  background: linear-gradient(135deg, var(--accent-soft), var(--bg-surface));
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.boardroom-hero.approved {
+  border-color: var(--success);
+  background: linear-gradient(135deg, var(--success-soft), var(--bg-surface));
+}
+
+.boardroom-hero.rejected {
+  border-color: var(--danger);
+  background: linear-gradient(135deg, var(--danger-soft), var(--bg-surface));
+}
+
+.boardroom-votes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 580px) {
+  .boardroom-votes-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.boardroom-vote-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-right: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.boardroom-vote-card.vote-approve {
+  border-right-color: var(--success);
+}
+
+.boardroom-vote-card.vote-caution {
+  border-right-color: var(--warning);
+}
+
+.boardroom-vote-card.vote-reject {
+  border-right-color: var(--danger);
+  background: linear-gradient(135deg, var(--danger-soft), var(--bg-surface) 60%);
+}
+
+.boardroom-conflict-card {
+  background: var(--danger-soft);
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 0.79rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* تحديث شبكة التدفق الأسبوعي في تبويب المالية لتتسع لـ 7 بنود بسلاسة */
+.burn-breakdown-grid.cols-fin-7 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+@media (min-width: 580px) {
+  .burn-breakdown-grid.cols-fin-7 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (min-width: 860px) {
+  .burn-breakdown-grid.cols-fin-7 {
+    grid-template-columns: repeat(7, 1fr);
+  }
+}

@@ -1,0 +1,239 @@
+/* =========================================================
+   واجهة غرف العمل وتوسعة المقر الحي (HQ & Workrooms — Batch 18B-1)
+   ========================================================= */
+
+/* شريط التبديل العلوي داخل تبويب المقر (نظرة عامة | المقر وغرف العمل) */
+.dash-subtabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 5px;
+}
+
+.dash-subtab-btn {
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.dash-subtab-btn.active {
+  background: linear-gradient(135deg, var(--accent), #60a5fa);
+  color: #031525;
+}
+
+.dash-subtab-btn.active .badge {
+  background: rgba(3, 21, 37, 0.22);
+  color: #031525;
+}
+
+/* بطاقة المقر المختصرة في نظرة عامة */
+.office-mini-card {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), var(--bg-card) 60%);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* شريط ترقية المقر ومراحله الأربع */
+.hq-tier-banner {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(167, 139, 250, 0.12), var(--bg-card));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hq-tier-banner.tier-4 {
+  border: 2px solid var(--warning);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(56, 189, 248, 0.12), var(--bg-card));
+}
+
+.hq-steps-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+@media (min-width: 560px) {
+  .hq-steps-row {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.hq-step-pill {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.74rem;
+}
+
+.hq-step-pill.done {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: var(--success-soft);
+}
+
+.hq-step-pill.current {
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+/* خريطة المقر التفاعلية (SVG Floorplan) */
+.office-map-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.office-svg-stage {
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.08), var(--bg-input) 78%);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  overflow: hidden;
+}
+
+.office-floorplan-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.office-svg-room {
+  cursor: pointer;
+  transition: opacity 0.16s ease, filter 0.16s ease;
+}
+
+.office-svg-room:hover {
+  filter: brightness(1.14);
+}
+
+.office-svg-room.is-selected {
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+}
+
+/* لوحة فحص الغرفة المختارة أسفل الخريطة */
+.office-inspector-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-right: 4px solid var(--accent);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.office-inspector-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* شبكة بطاقات غرف العمل الست */
+.office-rooms-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 620px) {
+  .office-rooms-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 920px) {
+  .office-rooms-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.workroom-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-card);
+}
+
+.workroom-card.unlocked {
+  border-right: 4px solid var(--accent);
+}
+
+.workroom-card.selected {
+  box-shadow: 0 0 0 1.5px var(--accent), var(--shadow-card);
+}
+
+.workroom-card.locked {
+  opacity: 0.82;
+  background: var(--bg-surface);
+}
+
+/* نقاط مستوى المحطة (Lv 1..5) */
+.level-pips {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.level-pip {
+  height: 6px;
+  flex: 1;
+  border-radius: 999px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.level-pip.filled {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.level-pip.capped {
+  background: repeating-linear-gradient(45deg, var(--bg-input), var(--bg-input) 3px, var(--border-subtle) 3px, var(--border-subtle) 6px);
+  opacity: 0.55;
+}
+
+/* شريط المكافآت الفعّالة من غرف العمل */
+.office-bonuses-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+@media (min-width: 600px) {
+  .office-bonuses-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

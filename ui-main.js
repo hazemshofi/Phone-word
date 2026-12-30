@@ -1,5 +1,5 @@
 /* =========================================================
-   الواجهة الرئيسية (HUD + المعالج + المقر + إنذار الأزمات + الحفظ)
+   الواجهة الرئيسية (HUD + المعالج + المقر وغرف العمل والفرق — Batch 19B-2)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -114,7 +114,12 @@
     logoBox.style.color = st.company.accentColor;
     logoBox.style.borderColor = st.company.accentColor + '66';
     document.getElementById('hud-company-name').textContent = st.company.name;
-    document.getElementById('hud-company-sub').textContent = 'المقر: مستوى ' + st.company.officeTier + ' • الثقة ' + st.company.brandTrust + '%';
+
+    var tierShort = (PW.OfficeData && PW.OfficeData.getTierDef)
+      ? PW.OfficeData.getTierDef(st.company.officeTier || 1).shortName
+      : ('مستوى ' + (st.company.officeTier || 1));
+    document.getElementById('hud-company-sub').textContent = tierShort + ' (Lv' + (st.company.officeTier || 1) + ') • الثقة ' + st.company.brandTrust + '%';
+
     var cashEl = document.getElementById('hud-cash');
     cashEl.textContent = formatMoney(st.finance.cash);
     cashEl.classList.toggle('low', st.finance.cash < 25000);
@@ -135,8 +140,34 @@
 
   function renderDashboard() {
     var st = PW.State.getState();
+    var rt = PW.State.getRuntime();
+    var subTab = rt.dashboardSubTab || 'overview';
 
-    // شريط إنذار الأزمة العاجلة أعلى لوحة المقر (Batch 10B)
+    // تحديث شريط التبديل العلوي داخل المقر (نظرة عامة | المقر والغرف | الفرق والمجلس)
+    var subBtns = document.querySelectorAll('[data-dash-tab]');
+    for (var sb = 0; sb < subBtns.length; sb++) {
+      subBtns[sb].classList.toggle('active', subBtns[sb].getAttribute('data-dash-tab') === subTab);
+    }
+
+    var roomsBadgeEl = document.getElementById('dash-office-rooms-badge');
+    if (roomsBadgeEl && PW.Office && PW.OfficeData) {
+      var offSum = PW.Office.getOfficeSummary(st);
+      roomsBadgeEl.textContent = offSum.unlockedRoomsCount + '/' + offSum.totalRoomsCatalog;
+    }
+
+    var staffBadgeEl = document.getElementById('dash-staff-count-badge');
+    if (staffBadgeEl && PW.Staff) {
+      var stfMods = PW.Staff.getStaffModifiers(st);
+      staffBadgeEl.textContent = stfMods.hiredCount + '/4';
+    }
+
+    var overviewPane = document.getElementById('dashboard-overview-pane');
+    var officePane = document.getElementById('dashboard-office-pane');
+    var staffPane = document.getElementById('dashboard-staff-pane');
+    if (overviewPane) overviewPane.classList.toggle('hidden', subTab !== 'overview');
+    if (officePane) officePane.classList.toggle('hidden', subTab !== 'office');
+    if (staffPane) staffPane.classList.toggle('hidden', subTab !== 'staff');
+
     var crisisBox = document.getElementById('dashboard-crisis-banner');
     if (crisisBox) {
       var activeCrises = (st.market && st.market.activeCrises) || [];
@@ -147,6 +178,31 @@
         crisisBox.innerHTML = '';
         crisisBox.classList.add('hidden');
       }
+    }
+
+    if (subTab === 'office') {
+      var offRoot = document.getElementById('dashboard-office-root');
+      if (offRoot && PW.UIOffice) offRoot.innerHTML = PW.UIOffice.buildOfficeHTML();
+    }
+
+    if (subTab === 'staff') {
+      var stfRoot = document.getElementById('dashboard-staff-root');
+      if (stfRoot && PW.UIStaff) stfRoot.innerHTML = PW.UIStaff.buildStaffHTML();
+    }
+
+    var pulseBox = document.getElementById('dashboard-trends-pulse');
+    if (pulseBox && PW.UITrendsAwards) {
+      pulseBox.innerHTML = PW.UITrendsAwards.buildDashboardPulseHTML();
+    }
+
+    var officeMiniBox = document.getElementById('dashboard-office-mini');
+    if (officeMiniBox && PW.UIOffice) {
+      officeMiniBox.innerHTML = PW.UIOffice.buildDashboardOfficeMiniCardHTML();
+    }
+
+    var staffMiniBox = document.getElementById('dashboard-staff-mini');
+    if (staffMiniBox && PW.UIStaff) {
+      staffMiniBox.innerHTML = PW.UIStaff.buildDashboardStaffMiniCardHTML();
     }
 
     document.getElementById('stat-cash').textContent = formatMoney(st.finance.cash);

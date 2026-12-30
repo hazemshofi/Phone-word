@@ -1,5 +1,5 @@
 /* =========================================================
-   واجهة السوق والمؤتمرات والأزمات والمورّدين ومختبر R&D (Batch 12B)
+   واجهة السوق والمؤتمرات والأزمات والمورّدين وR&D والمنافسين والنظام البيئي (Batch 17B-2)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -65,19 +65,44 @@
     var activeContractsCount = (st.supplyChain && Array.isArray(st.supplyChain.activeContracts)) ? st.supplyChain.activeContracts.length : 0;
     var rdUnlocked = (st.rd && Array.isArray(st.rd.unlockedTechIds)) ? st.rd.unlockedTechIds.length : 0;
     var rdTotal = PW.RDData ? PW.RDData.TECHNOLOGIES.length : 12;
-    var rdActiveMark = (st.rd && st.rd.activeResearch) ? ' ⏳' : '';
+    var hasActiveRdOrSoc = Boolean((st.rd && st.rd.activeResearch) || (st.supplyChain && st.supplyChain.activeSoCProject));
+    var rdActiveMark = hasActiveRdOrSoc ? ' ⏳' : '';
+    var rivalsCount = (PW.RivalsData && PW.RivalsData.RIVALS) ? PW.RivalsData.RIVALS.length : 8;
+    var seasonTag = 'Q' + ((st.clock && st.clock.quarter) || 1);
+    var awardsCount = (st.market && Array.isArray(st.market.awards)) ? st.market.awards.length : 0;
+
+    var ecoSummary = PW.Ecosystem ? PW.Ecosystem.getEcosystemSummary(st) : { activeCount: 0, phoneHaloPct: 0, coveredCategories: 0 };
+    var ecoBusyMark = (st.company && st.company.activeEcoProject) ? ' ⏳' : '';
 
     var html = '';
     if (activeCrises.length > 0) {
       html += buildCrisisBannerHTML(activeCrises[0]);
     }
 
-    // شريط الـ 3 تبويبات الفرعية داخل السوق (Batch 12B)
-    html += '<div class="market-subtabs cols-3">' +
-      '<button type="button" class="market-subtab-btn' + (subTab === 'catalog' ? ' active' : '') + '" data-market-tab="catalog"><span>السوق والمبيعات</span><span class="badge badge-info">' + phones.length + '</span></button>' +
-      '<button type="button" class="market-subtab-btn' + (subTab === 'suppliers' ? ' active' : '') + '" data-market-tab="suppliers"><span>المورّدون والعقود</span><span class="badge badge-success">' + activeContractsCount + '</span></button>' +
-      '<button type="button" class="market-subtab-btn' + (subTab === 'rd' ? ' active' : '') + '" data-market-tab="rd"><span>الأبحاث R&amp;D' + rdActiveMark + '</span><span class="badge badge-accent">' + rdUnlocked + '/' + rdTotal + '</span></button>' +
+    // شريط الـ 6 تبويبات الفرعية داخل السوق (Batch 17B-2)
+    html += '<div class="market-subtabs cols-6">' +
+      '<button type="button" class="market-subtab-btn' + (subTab === 'catalog' ? ' active' : '') + '" data-market-tab="catalog"><span>السوق</span><span class="badge badge-info">' + phones.length + '</span></button>' +
+      '<button type="button" class="market-subtab-btn' + (subTab === 'ecosystem' ? ' active' : '') + '" data-market-tab="ecosystem"><span>المنظومة' + ecoBusyMark + '</span><span class="badge badge-success">' + ecoSummary.coveredCategories + '/4</span></button>' +
+      '<button type="button" class="market-subtab-btn' + (subTab === 'rivals' ? ' active' : '') + '" data-market-tab="rivals"><span>المنافسون</span><span class="badge badge-warning">' + rivalsCount + '</span></button>' +
+      '<button type="button" class="market-subtab-btn' + (subTab === 'trends' ? ' active' : '') + '" data-market-tab="trends"><span>المواسم</span><span class="badge badge-accent">' + seasonTag + (awardsCount > 0 ? (' 🏆' + awardsCount) : '') + '</span></button>' +
+      '<button type="button" class="market-subtab-btn' + (subTab === 'suppliers' ? ' active' : '') + '" data-market-tab="suppliers"><span>المورّدون</span><span class="badge badge-success">' + activeContractsCount + '</span></button>' +
+      '<button type="button" class="market-subtab-btn' + (subTab === 'rd' ? ' active' : '') + '" data-market-tab="rd"><span>R&amp;D' + rdActiveMark + '</span><span class="badge badge-accent">' + rdUnlocked + '/' + rdTotal + '</span></button>' +
     '</div>';
+
+    if (subTab === 'ecosystem' && PW.UIEcosystem) {
+      root.innerHTML = html + PW.UIEcosystem.buildEcosystemHTML();
+      return;
+    }
+
+    if (subTab === 'rivals' && PW.UIRivals) {
+      root.innerHTML = html + PW.UIRivals.buildRivalsHTML();
+      return;
+    }
+
+    if (subTab === 'trends' && PW.UITrendsAwards) {
+      root.innerHTML = html + PW.UITrendsAwards.buildTrendsAwardsHTML();
+      return;
+    }
 
     if (subTab === 'suppliers' && PW.UISuppliers) {
       root.innerHTML = html + PW.UISuppliers.buildSuppliersHTML();
@@ -97,6 +122,8 @@
       revSum += phones[i].avgReviewScore || 0;
     }
     var avgRev = phones.length ? (revSum / phones.length).toFixed(1) + '/10' : '—';
+    var myShare = (st.market && typeof st.market.playerMarketSharePct === 'number') ? st.market.playerMarketSharePct.toFixed(1) + '%' : '0%';
+    var haloHint = ecoSummary.phoneHaloPct > 0 ? (' • هالة +' + ecoSummary.phoneHaloPct + '%') : '';
 
     var readyProjects = [];
     for (var p = 0; p < st.projects.activeProjects.length; p++) {
@@ -105,7 +132,7 @@
     }
 
     html += '<div class="stats-grid">' +
-      '<div class="stat-box"><span class="stat-label">هواتف بالأسواق</span><span class="stat-value">' + activeCount + ' / ' + phones.length + '</span><span class="stat-hint">نشط / إجمالي</span></div>' +
+      '<div class="stat-box"><span class="stat-label">هواتف بالأسواق</span><span class="stat-value">' + activeCount + ' / ' + phones.length + '</span><span class="stat-hint">الحصة: ' + myShare + haloHint + '</span></div>' +
       '<div class="stat-box"><span class="stat-label">إجمالي المبيعات</span><span class="stat-value ltr">' + totalUnits.toLocaleString('en-US') + '</span><span class="stat-hint">وحدة مباعة</span></div>' +
       '<div class="stat-box"><span class="stat-label">إيرادات الهواتف</span><span class="stat-value ltr" style="color:var(--success);">' + fmtMoney(totalRev) + '</span><span class="stat-hint">إجمالي الدخل</span></div>' +
       '<div class="stat-box"><span class="stat-label">متوسط المراجعات</span><span class="stat-value">' + avgRev + '</span><span class="stat-hint">ثقة الجمهور ' + st.company.brandTrust + '%</span></div>' +
@@ -118,10 +145,12 @@
         var liveM = PW.Physics.evaluateFullPhone(rp, st.company.specialtyId, st.clock.eraLevel);
         var supTag = liveM.supplyCostDelta < 0 ? (' • وفر عقود -$' + Math.abs(liveM.supplyCostDelta)) : '';
         var rdTag = liveM.rdCostSavings > 0 ? (' • R&D -$' + liveM.rdCostSavings) : '';
+        var customTag = liveM.isCustomSoC ? (' • ★ ' + liveM.customSoCName) : '';
+        var ffTag = liveM.formFactor === 'fold' ? ' • Fold' : (liveM.formFactor === 'flip' ? ' • Flip' : '');
         html += '<div class="ready-launch-card">' +
           '<div>' +
             '<div style="font-weight:800;font-size:0.95rem;">' + esc(rp.name) + ' <span class="badge badge-success">المختبر ' + rp.labReport.overallScore + '/100</span></div>' +
-            '<div class="stat-hint">تكلفة التصنيع (BOM): $' + liveM.totalBomCost + supTag + rdTag + ' • الوزن: ' + liveM.estTotalWeightG + 'g</div>' +
+            '<div class="stat-hint">تكلفة التصنيع (BOM): $' + liveM.totalBomCost + supTag + rdTag + esc(customTag) + ffTag + ' • الوزن: ' + liveM.estTotalWeightG + 'g</div>' +
           '</div>' +
           '<button type="button" class="btn btn-primary btn-sm" data-action="open-launch-modal" data-id="' + rp.id + '">تخطيط المؤتمر والإطلاق</button>' +
         '</div>';
@@ -133,11 +162,12 @@
       html += '<div class="card placeholder-box">' +
         '<div class="placeholder-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>' +
         '<h2 class="card-title">لم تُطلق أي هاتف في السوق بعد</h2>' +
-        '<p class="card-subtitle" style="max-width:430px;">صمّم هاتفك، تفاوض مع <strong>المورّدين</strong>، وطوّر تقنياتك في مختبر <strong>R&amp;D</strong> ثم أطلقه هنا!</p>' +
+        '<p class="card-subtitle" style="max-width:440px;">استكشف <strong>النظام البيئي</strong> (ساعات وسماعات وشواحن)، صمّم <strong>معالجك الخاص</strong>، ونافس الشركات الـ 8!</p>' +
         '<div class="btn-row" style="justify-content:center;">' +
           '<button type="button" class="btn btn-primary btn-sm" data-route="projects">الذهاب إلى المشاريع</button>' +
-          '<button type="button" class="btn btn-secondary btn-sm" data-market-tab="suppliers">المورّدون (12)</button>' +
-          '<button type="button" class="btn btn-secondary btn-sm" data-market-tab="rd">مختبر R&amp;D</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-market-tab="ecosystem">🌿 النظام البيئي</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-action="go-custom-soc">★ معالجك الخاص</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-market-tab="rivals">المنافسون (8)</button>' +
         '</div>' +
       '</div>';
       root.innerHTML = html;
@@ -163,11 +193,44 @@
         ? '<span class="badge badge-success">إعلان: ' + esc(PW.Market.getSegmentName(ph.activeAdCampaign.segmentId)) + ' (' + ph.activeAdCampaign.weeksLeft + 'أ)</span>'
         : '';
 
+      var compBadge = '';
+      if (ph.status === 'on_sale' && typeof ph.lastCompMult === 'number') {
+        var cPct = Math.round((ph.lastCompMult - 1) * 100);
+        if (cPct >= 3) compBadge = '<span class="badge badge-success">تفوق تنافسي +' + cPct + '%</span>';
+        else if (cPct <= -3) compBadge = '<span class="badge badge-warning">ضغط منافسة ' + cPct + '%</span>';
+      }
+
+      var trendBadge = '';
+      if (ph.status === 'on_sale' && typeof ph.lastTrendMult === 'number') {
+        var trPct = Math.round((ph.lastTrendMult - 1) * 100);
+        if (trPct >= 4) trendBadge = '<span class="badge badge-accent">مع الترند +' + trPct + '%</span>';
+        else if (trPct <= -4) trendBadge = '<span class="badge badge-warning">عكس الترند ' + trPct + '%</span>';
+      }
+
+      var ecoHaloBadge = (ph.status === 'on_sale' && ecoSummary.phoneHaloPct > 0)
+        ? '<span class="badge badge-success">🌿 هالة +' + ecoSummary.phoneHaloPct + '%</span>'
+        : '';
+
+      var foldBadge = ph.formFactor === 'fold'
+        ? '<span class="badge badge-warning">كتابي Fold</span>'
+        : (ph.formFactor === 'flip' ? '<span class="badge badge-warning">صدفي Flip</span>' : '');
+
+      var customChipBadge = (ph.launchSnapshot && ph.launchSnapshot.metrics && ph.launchSnapshot.metrics.isCustomSoC)
+        ? '<span class="badge badge-warning">★ ' + esc(ph.launchSnapshot.metrics.customSoCName || 'سيليكون خاص') + '</span>'
+        : '';
+
+      var awardsBadges = '';
+      if (Array.isArray(ph.awardsWon) && ph.awardsWon.length > 0) {
+        for (var aw = 0; aw < ph.awardsWon.length; aw++) {
+          awardsBadges += '<span class="badge badge-warning">' + (ph.awardsWon[aw].icon || '🏆') + ' ' + esc(ph.awardsWon[aw].title) + ' (' + ph.awardsWon[aw].year + ')</span>';
+        }
+      }
+
       var osLabel = (ph.launchSnapshot && ph.launchSnapshot.metrics && ph.launchSnapshot.metrics.osName) || 'النظام';
       var mktLabel = ph.marketingSummary ? (' • ' + ph.marketingSummary) : '';
 
       var thumbSvg = PW.PhonePreview
-        ? PW.PhonePreview.renderSVG({ design: ph.launchSnapshot.design, hardware: ph.launchSnapshot.hardware, audio: ph.launchSnapshot.audio }, ph.launchSnapshot.metrics, 'back', null)
+        ? PW.PhonePreview.renderSVG({ formFactor: ph.formFactor || 'slab', foldable: ph.launchSnapshot.foldable, design: ph.launchSnapshot.design, hardware: ph.launchSnapshot.hardware, audio: ph.launchSnapshot.audio }, ph.launchSnapshot.metrics, 'back', null)
         : '';
 
       var boostedSeg = (ph.activeAdCampaign && ph.activeAdCampaign.segmentId) || (ph.weeksOnSale <= 8 ? ph.targetSegmentId : null);
@@ -216,7 +279,8 @@
           '<div style="display:flex;gap:10px;align-items:center;min-width:0;">' +
             '<div class="market-phone-thumb">' + thumbSvg + '</div>' +
             '<div style="min-width:0;">' +
-              '<div style="font-weight:800;font-size:1rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + esc(ph.name) + ' ' + statusBadge + ' ' + crisisBadge + ' ' + otaBadge + ' ' + adBadge + '</div>' +
+              '<div style="font-weight:800;font-size:1rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + esc(ph.name) + ' ' + foldBadge + ' ' + statusBadge + ' ' + customChipBadge + ' ' + ecoHaloBadge + ' ' + crisisBadge + ' ' + otaBadge + ' ' + adBadge + ' ' + compBadge + ' ' + trendBadge + '</div>' +
+              (awardsBadges ? '<div class="project-tags" style="margin:4px 0;">' + awardsBadges + '</div>' : '') +
               '<div class="stat-hint">النظام: ' + esc(osLabel) + esc(mktLabel) + '</div>' +
               '<div class="stat-hint">السعر: $' + ph.currentPrice + ' • التكلفة: $' + ph.bomCost + ' • ربح الوحدة: ' + (profitPerUnit >= 0 ? '+$' : '-$') + Math.abs(profitPerUnit) + '</div>' +
             '</div>' +
@@ -296,6 +360,7 @@
     var plan = PW.Marketing.calculateLaunchPlan(draft, prj.labReport.overallScore);
 
     var snap = {
+      formFactor: prj.formFactor || 'slab',
       design: prj.design,
       hardware: PW.Physics.normalizeHardware(prj.hardware),
       software: PW.Physics.normalizeSoftware(prj.software),
@@ -309,7 +374,7 @@
     var totalCost = mfgCost + plan.totalCost;
     var canAfford = totalCost <= st.finance.cash;
     var unitMargin = draft.price - metrics.totalBomCost;
-    var totalHypeShown = Math.min(100, plan.totalHype + (metrics.exclusiveHypeBonus || 0));
+    var totalHypeShown = Math.min(100, plan.totalHype + (metrics.exclusiveHypeBonus || 0) + (metrics.customSoCHypeBonus || 0) + (metrics.isFoldable ? 8 : 0));
 
     document.getElementById('launch-modal-title').textContent = 'خطة مؤتمر وإطلاق «' + prj.name + '»';
 
@@ -358,14 +423,17 @@
 
     var revModTxt = plan.reviewMod === 0 ? 'محايد (0)' : ((plan.reviewMod > 0 ? '+' : '') + plan.reviewMod + ' متوقع');
     var revModCol = plan.reviewMod > 0 ? 'var(--success)' : (plan.reviewMod < 0 ? 'var(--danger)' : 'var(--text-secondary)');
+    var ecoHalo = PW.Ecosystem ? PW.Ecosystem.getEcosystemSummary(st).phoneHaloPct : 0;
     var supRow = '';
-    if (metrics.supplyCostDelta !== 0 || metrics.exclusiveHypeBonus > 0 || metrics.rdCostSavings > 0) {
+    if (metrics.supplyCostDelta !== 0 || metrics.exclusiveHypeBonus > 0 || metrics.rdCostSavings > 0 || metrics.customSoCHypeBonus > 0 || ecoHalo > 0) {
       var sParts = [];
+      if (ecoHalo > 0) sParts.push('🌿 هالة منظومة +' + ecoHalo + '% مبيعات');
+      if (metrics.isCustomSoC) sParts.push('★ سيليكون خاص +' + metrics.customSoCHypeBonus + '% حماس');
       if (metrics.supplyCostDelta < 0) sParts.push('وفر عقود -$' + Math.abs(metrics.supplyCostDelta) + '/وحدة');
       else if (metrics.supplyCostDelta > 0) sParts.push('تقلب سوق +$' + metrics.supplyCostDelta + '/وحدة');
       if (metrics.rdCostSavings > 0) sParts.push('مصانع R&D -$' + metrics.rdCostSavings + '/وحدة');
       if (metrics.exclusiveHypeBonus > 0) sParts.push('حصري +' + metrics.exclusiveHypeBonus + '% حماس');
-      supRow = '<div class="launch-summary-row"><span>أثر العقود وR&amp;D:</span><strong style="color:' + (metrics.supplyCostDelta <= 0 ? 'var(--success)' : 'var(--warning)') + ';">' + esc(sParts.join(' • ')) + '</strong></div>';
+      supRow = '<div class="launch-summary-row"><span>المزايا النشطة:</span><strong style="color:' + (metrics.supplyCostDelta <= 0 ? 'var(--success)' : 'var(--warning)') + ';">' + esc(sParts.join(' • ')) + '</strong></div>';
     }
 
     document.getElementById('launch-summary-box').innerHTML =

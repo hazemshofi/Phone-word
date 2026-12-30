@@ -1,0 +1,223 @@
+/* =========================================================
+   واجهة المواسم السنوية، الترندات، حروب الشرائح، وجوائز العام (Batch 14B)
+   ========================================================= */
+
+/* شريط التبويبات الفرعية داخل السوق (5 تبويبات متجاوبة: 3+2 على الجوال و5×1 على الشاشات الأكبر) */
+.market-subtabs.cols-5 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.market-subtabs.cols-5 .market-subtab-btn {
+  flex: 1 1 30%;
+  padding: 8px 5px;
+  font-size: 0.76rem;
+  flex-direction: row;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (min-width: 680px) {
+  .market-subtabs.cols-5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .market-subtabs.cols-5 .market-subtab-btn {
+    padding: 10px 6px;
+    font-size: 0.8rem;
+  }
+}
+
+/* شريط نبض الموسم والترند في لوحة المقر */
+.season-pulse-card {
+  background: linear-gradient(135deg, var(--bg-card), var(--bg-surface));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.season-pulse-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.season-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* شريط إعلان حفل جوائز العام المعلّق */
+.awards-alert-banner {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(56, 189, 248, 0.14));
+  border: 2px solid var(--warning);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* بطاقة الحدث العالمي النشط */
+.global-event-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-right: 4px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.global-event-card.positive {
+  border-right-color: var(--success);
+  background: linear-gradient(135deg, var(--success-soft), var(--bg-card) 60%);
+}
+
+.global-event-card.warning {
+  border-right-color: var(--warning);
+  background: linear-gradient(135deg, var(--warning-soft), var(--bg-card) 60%);
+}
+
+/* شبكة معاملات الطلب الموسمي والترند للشرائح الخمس */
+.demand-mult-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 600px) {
+  .demand-mult-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.demand-mult-pill {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.demand-mult-pill.hot {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: var(--success-soft);
+}
+
+.demand-mult-pill.cold {
+  border-color: rgba(248, 113, 113, 0.42);
+  background: var(--danger-soft);
+}
+
+.demand-mult-val {
+  font-size: 0.95rem;
+  font-weight: 900;
+  direction: ltr;
+  text-align: right;
+}
+
+.demand-mult-pill.hot .demand-mult-val { color: var(--success); }
+.demand-mult-pill.cold .demand-mult-val { color: var(--danger); }
+
+/* بطاقات حروب الشرائح الخمس (متصدّر كل شريحة) */
+.seg-wars-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+@media (min-width: 620px) {
+  .seg-wars-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.seg-war-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.seg-war-card.is-player {
+  border: 2px solid var(--warning);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), var(--bg-surface));
+}
+
+.seg-war-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* قاعة الكؤوس وحفل الجوائز السنوي */
+.awards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+@media (min-width: 600px) {
+  .awards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.award-cat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.award-cat-card.player-win {
+  border: 2px solid var(--warning);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), var(--bg-card));
+}
+
+.award-ceremony-hero {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), var(--accent-soft));
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.award-archive-row {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}

@@ -1,5 +1,5 @@
 /* =========================================================
-   نقطة تشغيل اللعبة (App Controller - Batch 12B)
+   نقطة تشغيل اللعبة (App Controller - Batch 19B-2 — تقسيم العمل ومجلس الإدارة)
    ========================================================= */
 (function (PW) {
   'use strict';
@@ -85,6 +85,15 @@
         PW.UIMarket.renderLaunchModalBody();
       });
     }
+
+    document.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'input-soc-name') {
+        var rt = PW.State.getRuntime();
+        if (!rt.socDraft) rt.socDraft = {};
+        rt.socDraft.name = e.target.value;
+        if (PW.UICustomSoC) PW.UICustomSoC.renderLiveSummaryOnly();
+      }
+    });
   }
 
   function bindGlobalEvents() {
@@ -117,7 +126,7 @@
         var res = PW.SaveManager.importFromJSONString(reader.result);
         if (res.ok) {
           PW.UI.closeModal(); PW.UI.showScreen('game'); PW.Router.navigate('dashboard'); window.setTimeout(syncHudHeight, 30);
-          PW.UI.showToast('تم استيراد ملف الحفظ وترقيته إلى Schema v12 بنجاح!', 'success');
+          PW.UI.showToast('تم استيراد ملف الحفظ وترقيته إلى Schema v19 بنجاح!', 'success');
         } else PW.UI.showToast(res.reason, 'danger');
         fileInput.value = '';
       };
@@ -128,12 +137,17 @@
     bindStudioInputs();
 
     document.addEventListener('click', function (e) {
-      var target = e.target.closest('button, [data-action], [data-route], [data-speed], [data-theme-choice], [data-angle], [data-studio-tab], [data-market-tab], [data-sup-filter], [data-rd-branch]');
+      var target = e.target.closest('button, g[data-action], [data-action], [data-route], [data-speed], [data-theme-choice], [data-angle], [data-studio-tab], [data-dash-tab], [data-market-tab], [data-sup-filter], [data-rd-branch], [data-rd-view], [data-rival-filter], [data-eco-cat]');
       if (!target) return;
 
       if (target.hasAttribute('data-route')) { PW.Router.navigate(target.getAttribute('data-route')); window.setTimeout(syncHudHeight, 20); return; }
       if (target.hasAttribute('data-speed')) { PW.TimeEngine.setSpeed(Number(target.getAttribute('data-speed'))); return; }
       if (target.hasAttribute('data-theme-choice')) { PW.State.dispatch('SETTINGS_UPDATE', { theme: target.getAttribute('data-theme-choice') }); PW.SaveManager.saveSettings(); return; }
+      if (target.hasAttribute('data-dash-tab')) {
+        PW.State.getRuntime().dashboardSubTab = target.getAttribute('data-dash-tab');
+        PW.UI.renderDashboard();
+        return;
+      }
       if (target.hasAttribute('data-angle')) {
         var rtA = PW.State.getRuntime();
         rtA.studioAngle = target.getAttribute('data-angle');
@@ -163,6 +177,21 @@
         PW.UIMarket.renderMarket();
         return;
       }
+      if (target.hasAttribute('data-rd-view')) {
+        PW.State.getRuntime().rdViewMode = target.getAttribute('data-rd-view');
+        PW.UIMarket.renderMarket();
+        return;
+      }
+      if (target.hasAttribute('data-rival-filter')) {
+        PW.State.getRuntime().rivalFilter = target.getAttribute('data-rival-filter');
+        PW.UIMarket.renderMarket();
+        return;
+      }
+      if (target.hasAttribute('data-eco-cat')) {
+        PW.State.getRuntime().ecoCatFilter = target.getAttribute('data-eco-cat');
+        PW.UIMarket.renderMarket();
+        return;
+      }
 
       var action = target.getAttribute('data-action');
       if (!action) return;
@@ -180,12 +209,225 @@
         }
         case 'new-company': PW.TimeEngine.stop(); PW.UI.showScreen('wizard'); break;
 
-        /* ---------- مختبر البحث والتطوير R&D (Batch 12B) ---------- */
-        case 'go-rd':
-          PW.State.getRuntime().marketSubTab = 'rd';
+        /* ---------- تقسيم العمل والفرق ومجلس الإدارة (Batch 19B-2) ---------- */
+        case 'go-staff':
+          PW.State.getRuntime().dashboardSubTab = 'staff';
+          PW.Router.navigate('dashboard');
+          PW.UI.renderDashboard();
+          break;
+        case 'staff-hire-ai': {
+          var hRole = target.getAttribute('data-role');
+          var hLv = Number(target.getAttribute('data-level')) || 1;
+          var hChk = PW.Staff ? PW.Staff.canHireOrUpgradeRole(PW.State.getState(), hRole, hLv) : { ok: false, reason: 'المحرك غير متاح.' };
+          if (!hChk.ok) { PW.UI.showToast(hChk.reason, 'warning'); return; }
+          PW.State.dispatch('STAFF_HIRE_AI', { roleId: hRole, level: hLv });
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast(hChk.role.icon + ' تم تعيين/ترقية ' + hChk.role.title + ' (Lv ' + hLv + ') بنجاح!', 'success');
+          break;
+        }
+        case 'staff-set-ally': {
+          var aRole = target.getAttribute('data-role');
+          var aInp = document.getElementById('input-ally-' + aRole);
+          var aName = aInp ? aInp.value.trim() : '';
+          if (aName.length < 2) { PW.UI.showToast('أدخل اسم الشريك (حرفين على الأقل) لإسناد القسم له.', 'warning'); if (aInp) aInp.focus(); return; }
+          PW.State.dispatch('STAFF_SET_MANUAL', { roleId: aRole, assigneeName: aName });
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast('تم إسناد القسم إلى الشريك «' + aName + '» (بدون راتب أسبوعي).', 'info');
+          break;
+        }
+        case 'staff-set-player': {
+          var pRole = target.getAttribute('data-role');
+          PW.State.dispatch('STAFF_SET_MANUAL', { roleId: pRole, assigneeName: '' });
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast('عاد القسم لإدارتك اليدوية المباشرة وتوقّف راتبه الأسبوعي.', 'info');
+          break;
+        }
+        case 'open-boardroom-modal': {
+          var brId = target.getAttribute('data-id') || (PW.DesignStudio && PW.DesignStudio.getActiveProject() ? PW.DesignStudio.getActiveProject().id : null);
+          if (PW.UIStaff) PW.UIStaff.openBoardroomModal(brId);
+          break;
+        }
+        case 'boardroom-pick-project': {
+          var pickId = target.getAttribute('data-id');
+          PW.State.getRuntime().boardroomProjectId = pickId;
+          PW.State.dispatch('PROJECT_BOARDROOM_MEETING', { projectId: pickId });
+          if (PW.UIStaff) PW.UIStaff.renderBoardroomModalBody();
+          break;
+        }
+        case 'boardroom-run': {
+          var runId = target.getAttribute('data-id') || PW.State.getRuntime().boardroomProjectId;
+          PW.State.dispatch('PROJECT_BOARDROOM_MEETING', { projectId: runId });
+          if (PW.UIStaff) PW.UIStaff.renderBoardroomModalBody();
+          PW.UI.showToast('تم تحديث تصويت الأقسام الأربعة في مجلس الإدارة!', 'info');
+          break;
+        }
+        case 'boardroom-auto-optimize': {
+          var optPid = target.getAttribute('data-project-id');
+          var optRole = target.getAttribute('data-role');
+          PW.State.dispatch('PROJECT_AUTO_OPTIMIZE', { projectId: optPid, roleId: optRole });
+          PW.SaveManager.saveToSlot('autosave');
+          if (PW.UIStaff) PW.UIStaff.renderBoardroomModalBody();
+          PW.UI.showToast('✨ طبّق القسم التحسين التلقائي وحدّث تصويت المجلس!', 'success');
+          break;
+        }
+
+        /* ---------- غرف العمل وتوسعة المقر الحي ---------- */
+        case 'go-office':
+          PW.State.getRuntime().dashboardSubTab = 'office';
+          PW.Router.navigate('dashboard');
+          PW.UI.renderDashboard();
+          break;
+        case 'office-select-room':
+          PW.State.getRuntime().selectedRoomId = target.getAttribute('data-id');
+          PW.UI.renderDashboard();
+          break;
+        case 'office-upgrade-tier': {
+          var upChk = PW.Office ? PW.Office.canUpgradeOfficeTier(PW.State.getState()) : { ok: false, reason: 'المحرك غير متاح.' };
+          if (!upChk.ok) { PW.UI.showToast(upChk.reason, 'warning'); return; }
+          PW.State.dispatch('OFFICE_UPGRADE_TIER', {});
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast('🏢 مبروك! تم الانتقال إلى «' + upChk.nextTier.name + '»!', 'success');
+          break;
+        }
+        case 'office-unlock-room': {
+          var rmId = target.getAttribute('data-id');
+          var unChk = PW.Office ? PW.Office.canUnlockRoom(PW.State.getState(), rmId) : { ok: false, reason: 'المحرك غير متاح.' };
+          if (!unChk.ok) { PW.UI.showToast(unChk.reason, 'warning'); return; }
+          PW.State.getRuntime().selectedRoomId = rmId;
+          PW.State.dispatch('OFFICE_UNLOCK_ROOM', { roomId: rmId });
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast(unChk.room.icon + ' تم فتح «' + unChk.room.name + '» وتفعيل مكافآتها فوراً!', 'success');
+          break;
+        }
+        case 'office-upgrade-station': {
+          var stRmId = target.getAttribute('data-id');
+          var stChk = PW.Office ? PW.Office.canUpgradeStation(PW.State.getState(), stRmId) : { ok: false, reason: 'المحرك غير متاح.' };
+          if (!stChk.ok) { PW.UI.showToast(stChk.reason, 'warning'); return; }
+          PW.State.getRuntime().selectedRoomId = stRmId;
+          PW.State.dispatch('OFFICE_UPGRADE_STATION', { roomId: stRmId });
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast(stChk.room.icon + ' تمت ترقية «' + stChk.room.name + '» إلى Lv ' + stChk.nextLevel + '!', 'success');
+          break;
+        }
+
+        /* ---------- النظام البيئي Ecosystem ---------- */
+        case 'go-ecosystem':
+          PW.State.getRuntime().marketSubTab = 'ecosystem';
           PW.Router.navigate('market');
           PW.UIMarket.renderMarket();
           break;
+        case 'eco-start': {
+          var prodId = target.getAttribute('data-id');
+          var chkEco = PW.Ecosystem ? PW.Ecosystem.canStartEcoProject(PW.State.getState(), prodId) : { ok: false, reason: 'المحرك غير متاح.' };
+          if (!chkEco.ok) { PW.UI.showToast(chkEco.reason, 'warning'); return; }
+          PW.State.dispatch('ECO_START_PROJECT', { productId: prodId });
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast('بدأ تطوير «' + chkEco.product.name + '»! شغّل الزمن لمتابعة الإطلاق.', 'success');
+          break;
+        }
+        case 'eco-cancel':
+          PW.State.dispatch('ECO_CANCEL_PROJECT', {});
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast('أُلغي تطوير الملحق واستُردت 50% من الميزانية ونقاط البحث.', 'warning');
+          break;
+        case 'eco-retire':
+          PW.State.dispatch('ECO_RETIRE_PRODUCT', { ecoItemId: target.getAttribute('data-id') });
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast('تم إيقاف بيع المنتج من متجر النظام البيئي.', 'info');
+          break;
+
+        /* ---------- الهواتف القابلة للطي Fold & Flip ---------- */
+        case 'project-set-form-factor': {
+          var ffP = PW.DesignStudio.getActiveProject();
+          if (!ffP) return;
+          var nextFf = target.getAttribute('data-value') || 'slab';
+          PW.State.dispatch('PROJECT_SET_FORM_FACTOR', { projectId: ffP.id, formFactor: nextFf });
+          if (nextFf !== 'slab') PW.State.getRuntime().studioSubTab = 'foldable';
+          PW.UIStudio.renderStudio();
+          var ffObj = PW.FoldablesData ? PW.FoldablesData.getFormFactor(nextFf) : null;
+          if (ffObj) PW.UI.showToast('تم تحويل الهيكل إلى: ' + ffObj.name, 'info');
+          break;
+        }
+        case 'foldable-set': {
+          var flP = PW.DesignStudio.getActiveProject();
+          if (!flP) return;
+          var flPatch = {};
+          flPatch[target.getAttribute('data-field')] = target.getAttribute('data-value');
+          PW.State.dispatch('FOLDABLE_UPDATE', { projectId: flP.id, patch: flPatch });
+          PW.UIStudio.renderStudio();
+          break;
+        }
+
+        /* ---------- مصنع المعالج الخاص Custom SoC ---------- */
+        case 'go-custom-soc': {
+          var rtS = PW.State.getRuntime();
+          rtS.marketSubTab = 'rd';
+          rtS.rdViewMode = 'silicon';
+          PW.Router.navigate('market');
+          PW.UIMarket.renderMarket();
+          break;
+        }
+        case 'soc-set-draft': {
+          var rtD = PW.State.getRuntime();
+          if (!rtD.socDraft) rtD.socDraft = {};
+          rtD.socDraft[target.getAttribute('data-field')] = target.getAttribute('data-value');
+          PW.UIMarket.renderMarket();
+          break;
+        }
+        case 'soc-start': {
+          var rtGo = PW.State.getRuntime();
+          var chkSoc = PW.CustomSoC ? PW.CustomSoC.canStartSoCProject(PW.State.getState(), rtGo.socDraft) : { ok: false, reason: 'المحرك غير متاح.' };
+          if (!chkSoc.ok) { PW.UI.showToast(chkSoc.reason, 'warning'); return; }
+          PW.State.dispatch('CUSTOM_SOC_START', { blueprint: rtGo.socDraft });
+          rtGo.socDraft.name = '';
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast('انطلق مشروع تصنيع معالجك الخاص «' + chkSoc.evalData.name + '»! شغّل الزمن لمتابعة الإنجاز.', 'success');
+          break;
+        }
+        case 'soc-cancel':
+          PW.State.dispatch('CUSTOM_SOC_CANCEL', {});
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast('أُلغي مشروع المعالج الخاص واستُردت 50% من الميزانية ونقاط البحث.', 'warning');
+          break;
+        case 'soc-delete':
+          PW.State.dispatch('CUSTOM_SOC_DELETE', { socId: target.getAttribute('data-id') });
+          PW.SaveManager.saveToSlot('autosave');
+          PW.UI.showToast('تمت أرشفة المعالج الخاص.', 'info');
+          break;
+
+        /* ---------- المواسم والترندات وحفل الجوائز ---------- */
+        case 'go-trends':
+          PW.State.getRuntime().marketSubTab = 'trends';
+          PW.Router.navigate('market');
+          PW.UIMarket.renderMarket();
+          break;
+        case 'open-awards-modal':
+          if (PW.UITrendsAwards) PW.UITrendsAwards.openAwardsModal(target.getAttribute('data-id'));
+          break;
+
+        /* ---------- الشركات الـ 8 المنافسة والمقارنة ---------- */
+        case 'go-rivals':
+          PW.State.getRuntime().marketSubTab = 'rivals';
+          PW.Router.navigate('market');
+          PW.UIMarket.renderMarket();
+          break;
+        case 'open-rival-compare':
+          if (PW.UIRivals) PW.UIRivals.openCompareModal(target.getAttribute('data-id'));
+          break;
+        case 'compare-pick-player':
+          PW.State.getRuntime().comparePlayerKey = target.getAttribute('data-key');
+          if (PW.UIRivals) PW.UIRivals.renderCompareModalBody();
+          break;
+
+        /* ---------- مختبر البحث والتطوير R&D ---------- */
+        case 'go-rd': {
+          var rtR = PW.State.getRuntime();
+          rtR.marketSubTab = 'rd';
+          rtR.rdViewMode = 'tree';
+          PW.Router.navigate('market');
+          PW.UIMarket.renderMarket();
+          break;
+        }
         case 'rd-set-budget': {
           var bId = target.getAttribute('data-id');
           PW.State.dispatch('RD_SET_BUDGET', { budgetTierId: bId });
@@ -250,7 +492,7 @@
         }
         case 'project-create': {
           var st = PW.State.getState();
-          if (st.projects.activeProjects.length >= st.projects.maxConcurrent) { PW.UI.showToast('وصلت للحد الأقصى للمشاريع المتزامنة (' + st.projects.maxConcurrent + ').', 'warning'); return; }
+          if (st.projects.activeProjects.length >= st.projects.maxConcurrent) { PW.UI.showToast('وصلت للحد الأقصى للمشاريع المتزامنة (' + st.projects.maxConcurrent + '). رقِّ مقرك لزيادته!', 'warning'); return; }
           var num = st.projects.activeProjects.length + st.catalog.releasedPhones.length + 1;
           PW.State.dispatch('PROJECT_CREATE', { name: st.company.name + ' X' + num });
           PW.SaveManager.saveToSlot('autosave'); PW.Router.navigate('projects'); window.setTimeout(syncHudHeight, 30);
@@ -316,7 +558,7 @@
         case 'design-lock-stage': {
           var lPrj = PW.DesignStudio.getActiveProject(); if (!lPrj) return;
           PW.State.getRuntime().studioSubTab = 'lab'; PW.UIStudio.renderStudio();
-          PW.UI.showToast('شغّل الفحص الشامل في المختبر (6 اختبارات) لاعتماد الهاتف!', 'info'); break;
+          PW.UI.showToast('شغّل الفحص الشامل في المختبر لاعتماد الهاتف!', 'info'); break;
         }
 
         /* ---------- المختبر ---------- */
@@ -460,6 +702,28 @@
       if (evt.newWeek || evt.newQuarter || evt.newYear) PW.UI.renderAllGameViews();
     });
     PW.EventBus.on('design:updated', function () { PW.UIStudio.renderLiveOnly(); });
+    PW.EventBus.on('eco:completed', function (evt) {
+      if (evt && evt.item) {
+        PW.UI.showToast('🌿 أُطلق «' + evt.item.name + '» بالمتجر (+' + evt.item.phoneHaloPct + '% هالة لمبيعات الهواتف)!', 'success');
+      }
+    });
+    PW.EventBus.on('soc:completed', function (evt) {
+      if (evt && evt.soc) {
+        PW.UI.showToast('★ مبروك! اكتمل تصنيع معالجك الخاص «' + evt.soc.name + '» (' + evt.soc.nodeNm + 'nm) وهو متاح الآن بالاستوديو!', 'success');
+      }
+    });
+    PW.EventBus.on('awards:ceremony', function (evt) {
+      if (evt && evt.ceremony) {
+        PW.TimeEngine.setSpeed(0);
+        PW.UI.showToast('🏆 انطلق حفل جوائز عالم الهواتف لعام ' + evt.ceremony.year + '!', 'success');
+        if (PW.UITrendsAwards) PW.UITrendsAwards.openAwardsModal(evt.ceremony.id);
+      }
+    });
+    PW.EventBus.on('rival:launched', function (evt) {
+      if (evt && evt.phone) {
+        PW.UI.showToast('🚀 أطلقت «' + evt.phone.rivalName + '» هاتف «' + evt.phone.name + '» بسعر $' + evt.phone.price + ' وتقييم ' + evt.phone.avgReviewScore + '/10!', 'info');
+      }
+    });
     PW.EventBus.on('rd:completed', function (evt) {
       if (evt && evt.tech) {
         PW.UI.showToast('🎉 اكتمل بحث «' + evt.tech.name + '»!' + (evt.tech.patent ? (' (براءة +$' + evt.tech.patent.weeklyRoyalty + '/أ)') : ''), 'success');
